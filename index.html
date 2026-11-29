@@ -3747,7 +3747,7 @@ function pickEpisode(done, withMusic) {
       return `<button type="button" class="eprow songrow" role="listitem" data-i="${i}">${a ? `<img src="${esc(a)}" alt="" loading="lazy">` : '<span class="sgph"></span>'}
         <span class="epr"><span class="ue">Music</span><span class="ut">${esc(x.title)}</span><span class="um">${esc(x.episodeTitle || '')}</span></span></button>`;
     }).join('') + (hits.length > shown ? '<button type="button" class="btn2 sm epmore" id="epMore">Show more</button>' : '');
-    box.querySelectorAll('.eprow').forEach(b => b.onclick = () => { const x = hits[Number(b.dataset.i)]; closeOverlay(); done(SONGS_URL + x.id + '/'); });
+    box.querySelectorAll('.eprow').forEach(b => b.onclick = () => { const x = hits[Number(b.dataset.i)]; closeOverlay(); done(SONGS_URL + (x.slug || x.id) + '/'); }); // the title-only address (2026-11-29); id links already posted still play
     const more = box.querySelector('#epMore'); if (more) more.onclick = () => { shown += 60; draw(); };
   };
   const draw = () => { if (!ready) return; if (mode === 'music') drawMusic(); else drawVideo(); };
@@ -3763,7 +3763,7 @@ function pickEpisode(done, withMusic) {
   setMode(mode);
   Promise.all([loadIndexes(), withMusic ? loadSongs() : Promise.resolve()]).then(([ix]) => {
     all = episodeList(ix);
-    if (withMusic) songs = Object.values(SONGS_BY).sort((a, b) => (SONG_ORDER[a.id] ?? 1e9) - (SONG_ORDER[b.id] ?? 1e9));
+    if (withMusic) songs = [...new Set(Object.values(SONGS_BY))].sort((a, b) => (SONG_ORDER[a.id] ?? 1e9) - (SONG_ORDER[b.id] ?? 1e9));
     ready = true; draw();
   }).catch(() => { box.innerHTML = '<div class="eplmsg">The list could not load. Check your connection.</div>'; });
   if (matchMedia('(hover: hover)').matches) setTimeout(() => q.focus(), 50);
