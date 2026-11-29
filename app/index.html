@@ -544,6 +544,38 @@ html.member .songcard{background:radial-gradient(120% 140% at 0% 0%,rgba(216,170
 .shead{display:inline-flex;align-items:center;gap:12px}
 .shufbtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);color:var(--accent)}
 .songbtns{display:flex;gap:10px;margin:14px 0 6px}
+/* the featured song and lyrics (2026-11-29) */
+.featsong{margin:14px 0 8px;padding:14px 14px 4px;border-radius:18px;border:1px solid var(--line);background:radial-gradient(120% 140% at 0% 0%,rgba(143,181,240,0.18),rgba(143,181,240,0) 60%),var(--card)}
+html.member .featsong{background:radial-gradient(120% 140% at 0% 0%,rgba(216,170,60,0.16),rgba(216,170,60,0) 60%),var(--card)}
+.featsong .fs-top{display:flex;gap:14px;align-items:flex-start}
+.featsong .songhit{flex:none;width:118px}
+.featsong .fs-info{min-width:0;flex:1}
+.featsong .eyebrow{font-size:11px;margin:2px 0 4px;display:flex;align-items:center;gap:6px}
+.featsong .stitle{display:block;text-align:left;font-family:var(--display);font-weight:600;font-size:24px;line-height:1.15}
+.featsong .l{display:-webkit-box;font-size:13px;color:var(--muted);line-height:1.35;margin-top:4px;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.featsong .d{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.featsong .fs-acts{display:flex;align-items:center;gap:4px;margin-top:12px}
+.featsong .fs-acts .btn{flex:1;min-height:44px;margin-right:4px}
+.featsong .fs-acts .btn.on .sic{color:inherit}
+.featsong .eplink{display:inline-flex;align-items:center;gap:3px;margin:8px 0 0;font-size:13px;font-weight:700;color:var(--accent)}
+.featsong .fs-lk{display:flex;align-items:center;gap:7px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.lyr{position:relative;height:300px;overflow-y:auto;overscroll-behavior:contain;padding:4px 2px 40%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 56px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 56px),transparent 100%);scrollbar-width:none}
+.lyr::-webkit-scrollbar{display:none}
+.lyr .ly{margin:0;padding:2px 0;font-weight:800;font-size:20px;line-height:1.32;color:rgba(233,238,246,0.86);transform-origin:left center;transition:color .3s,transform .3s,text-shadow .3s;cursor:pointer}
+.lyr .ly:first-child{margin-top:14px}
+.lyr .lp{margin-top:18px}
+.lyr.live .ly{color:rgba(233,238,246,0.3)}
+.lyr.live .ly.past{color:rgba(233,238,246,0.46)}
+.lyr.live .ly.on{color:var(--ink);transform:scale(1.04);text-shadow:0 0 20px rgba(143,181,240,0.5)}
+html.member .lyr.live .ly.on{text-shadow:0 0 20px rgba(216,170,60,0.42)}
+.lyr.big .ly{font-size:25px;line-height:1.28}
+.lyr.big .lp{margin-top:22px}
+.nofx .lyr .ly{transition:none}.nofx .lyr.live .ly.on{transform:none}
+.np .nplyr{display:none}
+.np.lyron .art{display:none}
+.np.lyron .nplyr{display:block;width:100%;max-width:520px;margin:0 auto}
+.np.lyron .nplyr .lyr{height:min(46vh,440px)}
+@media (max-height:700px){.np.lyron .nplyr .lyr{height:34vh}.lyr.big .ly{font-size:22px}}
 .songbtns .btn{flex:1;min-height:42px;padding:0 14px}
 .np .opts{flex-wrap:wrap}
 .shufpill{display:inline-flex;align-items:center;gap:6px}
@@ -708,7 +740,7 @@ html.member [data-song].on .spp{box-shadow:0 0 0 4px rgba(216,170,60,0.3)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-11-26a';
+const VERSION = '2026-11-29a';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -793,6 +825,7 @@ const I = {
   next: s => P('<path d="m6 6 9 6-9 6zM18 6v12"/>', s),
   menu: s => P('<path d="M4 7h16M4 12h16M4 17h16"/>', s),
   music: s => P('<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', s),
+  lyrics: s => P('<path d="M4 6h11"/><path d="M4 11h11"/><path d="M4 16h7"/><path d="M19 5v10"/><circle cx="17" cy="16" r="2.4"/>', s),
   shuffle: s => P('<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/>', s),
 };
 
@@ -1015,13 +1048,51 @@ function songEpTitle(s) { const ep = songEp(s); return ep ? ep.title : (s.episod
 function songArtUrl(s, w) { if (s.art) return /^https?:\/\//.test(s.art) ? img(s.art, w || 500) : SONGS + s.art; const ep = songEp(s); return ep ? img(ep.thumb, w || 500) : LOGO; }
 function songUrl(s) { return location.origin + '/songs/' + s.id + '/'; }
 function songPlaying(s) { return !!(cur && cur.key === 's:' + s.id && !aud.paused && !isSilent()); }
-function playSong(s) {
+function playSong(s, at) {
   if (!s) return;
-  if (cur && cur.key === 's:' + s.id && aud.src && !isSilent()) { togglePlay(); return; }
+  if (at == null && cur && cur.key === 's:' + s.id && aud.src && !isSilent()) { togglePlay(); return; }
   unlockAudio();
   playEpisode({ key: 's:' + s.id, kind: 's', slug: s.episode, title: s.title, show: songEpTitle(s),
-    thumb: songArtUrl(s, 500), chapters: [], plus: false, offset: 0, audio: { url: SONG_AUDIO + s.file } }, 0);
+    thumb: songArtUrl(s, 500), chapters: [], plus: false, offset: 0, audio: { url: SONG_AUDIO + s.file } }, at || 0);
 }
+// Featured song and lyrics (Chance, 2026-11-29: Electric Oceans "featured at the top of the music area", "lyrics visible to
+// someone listening"). songs.json marks one song featured (top of #/songs, first on Home's music row) and a song may carry
+// lyrics: [{t: second it starts, l: words, p: 1 new verse, e: second the singing stops before a long instrumental}].
+// A lyrics box (.lyr, data-lyr = song id) lights the line being sung while its song plays and keeps it in view, unless the
+// listener has just scrolled it; tapping a line plays from there.
+function featuredSong() { return SONGLIST.find(s => s.featured) || null; }
+function lyrHtml(s, big) {
+  return `<div class="lyr${big ? ' big' : ''}" data-lyr="${esc(s.id)}">${(s.lyrics || []).map(l => `<p class="ly${l.p ? ' lp' : ''}" data-t="${+l.t || 0}"${l.e != null ? ` data-e="${+l.e}"` : ''}>${esc(l.l)}</p>`).join('')}</div>`;
+}
+const LYR_LEAD = 0.2;
+function lightLyr(jump) {
+  const id = cur && cur.kind === 's' ? cur.key.slice(2) : '', now = aud.currentTime || 0;
+  $$('.lyr').forEach(box => {
+    const mine = !!id && box.dataset.lyr === id && !isSilent();
+    box.classList.toggle('live', mine && (now > 0 || !aud.paused));
+    const lines = box.querySelectorAll('.ly');
+    let a = -1;
+    if (mine) {
+      for (let i = 0; i < lines.length; i++) { if (+lines[i].dataset.t - LYR_LEAD <= now) a = i; else break; }
+      if (a > -1 && lines[a].dataset.e != null && now > +lines[a].dataset.e) a = -1;
+    }
+    if (box._a === a && !jump) return;
+    box._a = a;
+    lines.forEach((l, i) => { l.classList.toggle('on', i === a); l.classList.toggle('past', a > -1 && i < a); });
+    if (a < 0 || (box._held && Date.now() - box._held < 4000) || !box.clientHeight) return;
+    const ln = lines[a], top = Math.max(0, ln.offsetTop - box.clientHeight * 0.36 + ln.offsetHeight / 2);
+    box.scrollTo({ top, behavior: jump || document.documentElement.classList.contains('nofx') ? 'auto' : 'smooth' });
+  });
+}
+['touchstart', 'wheel', 'pointerdown'].forEach(ev => document.addEventListener(ev, e => { const b = e.target.closest && e.target.closest('.lyr'); if (b) b._held = Date.now(); }, { passive: true, capture: true }));
+document.addEventListener('click', e => {
+  const l = e.target.closest('.lyr .ly'); if (!l) return;
+  const box = l.closest('.lyr'), s = songById(box.dataset.lyr); if (!s) return;
+  box._held = 0;
+  const t = Math.max(0, +l.dataset.t - 0.15);
+  if (cur && cur.key === 's:' + s.id && aud.src && !isSilent()) { aud.currentTime = t; if (aud.paused) togglePlay(); }
+  else playSong(s, t);
+});
 // one song ends: the next one on the list starts, like a playlist
 // Shuffle (Chance, 2026-10-19): a shuffled order of every song, kept until shuffle is turned off;
 // the song playing when it is turned on stays first, and next and previous follow that order
@@ -1086,6 +1157,7 @@ function updateSongUI() {
     b.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + s.title);
     const ic = $('.sic', b);
     if (ic) ic.innerHTML = on ? I.pause(ic.dataset.sz || 20) : I.play(ic.dataset.sz || 20);
+    const lb = $('.slbl', b); if (lb) lb.textContent = on ? 'Pause' : 'Play';
   });
   $$('[data-shuf-toggle]').forEach(b => { b.classList.toggle('on', shuffleOn); b.setAttribute('aria-pressed', shuffleOn); });
   $$('[data-song-heart]').forEach(b => {
@@ -1144,13 +1216,26 @@ function homeSongs() {
     homeMix = ids.slice();
     for (let i = homeMix.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [homeMix[i], homeMix[j]] = [homeMix[j], homeMix[i]]; }
   }
-  return homeMix.map(songById).filter(Boolean);
+  const f = featuredSong(), list = homeMix.map(songById).filter(Boolean);
+  return f ? [f].concat(list.filter(s => s !== f)) : list; // the featured song leads the row (2026-11-29)
 }
 function homeSongTiles() { return homeSongs().slice(0, 12).map(songTile).join(''); }
 // a new visit to Home: deal a new order and redraw just that row
 function reshuffleHomeSongs() {
   homeMix = null;
   const row = $('#homeSongs'); if (row && SONGLIST.length) { row.innerHTML = homeSongTiles(); row.scrollLeft = 0; updateSongUI(); }
+}
+function featuredBlock() {
+  const s = featuredSong(); if (!s) return '';
+  const ep = songEp(s), has = !!(s.lyrics && s.lyrics.length);
+  return `<section class="featsong" data-row="${esc(s.id)}">
+    <div class="fs-top"><button class="songhit" data-song="${esc(s.id)}" aria-label="Play ${esc(s.title)}">${songArt(s, 500)}</button>
+      <div class="fs-info"><div class="eyebrow">${I.music(13)} Featured song</div><button class="stitle" data-song="${esc(s.id)}">${esc(s.title)}</button>
+      <span class="l">${esc(songEpTitle(s))}</span><span class="d">${[s.seconds ? clock(s.seconds) : '', songDate(s) ? fmtDate(songDate(s)) : ''].filter(Boolean).join(' · ')}</span></div></div>
+    <div class="fs-acts"><button type="button" class="btn" data-song="${esc(s.id)}"><span class="sic" data-sz="18">${I.play(18)}</span><span class="slbl">Play</span></button>${songActs(s, 20)}</div>
+    ${ep ? `<a class="eplink" href="${epHref(ep)}">Open the episode ${I.right(14)}</a>` : ''}
+    ${has ? `<div class="fs-lk">${I.lyrics(15)} Lyrics</div>${lyrHtml(s)}` : ''}
+  </section>`;
 }
 function songsRow() {
   if (!SONGLIST.length) return '';
@@ -1180,10 +1265,12 @@ function renderSongs() {
     <h1 class="title">InnerVerse Music</h1>
     <p class="muted" style="margin:0 0 8px">Original songs made for InnerVerse episodes. Press play, then follow any song into the conversation behind it.</p>
     ${SONGLIST.length ? `<div class="songbtns"><button type="button" class="btn" data-playall>${I.play(18)} Play all</button><button type="button" class="btn line" data-shuffle>${I.shuffle(18)} Shuffle</button></div>` : ''}
+    ${featuredBlock()}
     ${SONGLIST.length ? `<div class="list">${SONGLIST.map(s => songRow(s, songDate(s) ? fmtDate(songDate(s)) : '')).join('')}</div>` : `<div class="empty">The songs could not load. Check your connection.</div>`}
   </div>`;
   bindBack();
   updateSongUI();
+  lightLyr(true);
 }
 
 // ------------------------------------------------------------ progress
@@ -2744,12 +2831,14 @@ async function setSource() {
   return true;
 }
 aud.addEventListener('loadedmetadata', () => { if (isSilent()) return; if (pendingSeek != null) { try { aud.currentTime = pendingSeek; } catch (e) {} pendingSeek = null; } if (cur) { cur.dur = aud.duration; store('iva_cur', cur); } aud.playbackRate = cur && cur.kind === 's' ? 1 : speed; });
+aud.addEventListener('seeked', () => lightLyr(true));
 aud.addEventListener('timeupdate', () => {
   if (!cur || isSilent()) return;
   const now = Date.now();
   if (now - lastSave > 5000) { lastSave = now; saveProg(cur.key, aud.currentTime, aud.duration || cur.dur); }
   updateMini();
   if (npOpen) updateNP();
+  if (cur.kind === 's') lightLyr();
   if (EPV && EPV.key === cur.key) { const s = $('#lbSub'); if (s) s.textContent = currentChapterTitle() || clock(aud.currentTime); markChapter(); }
 });
 // After a call or another app interrupts (build 2026-10-21c, an experiment, Chance: a spam call stopped a song in the car and Audible
@@ -2898,7 +2987,7 @@ function jumpChapter(dir) {
 }
 
 // now playing sheet
-let npOpen = false;
+let npOpen = false, npLyr = load('iva_nplyr') !== '0'; // a song with lyrics opens on its lyrics; the Lyrics pill swaps back to the cover
 function openNP() { if (!cur) return; npOpen = true; renderNP(); const n = $('#np'); n.classList.add('open'); n.setAttribute('aria-hidden', 'false'); }
 function closeNP() { npOpen = false; const n = $('#np'); n.classList.remove('open'); n.setAttribute('aria-hidden', 'true'); }
 // a song's player ends with the episode it came from: its thumbnail, title, show and date (Chance, 2026-10-26)
@@ -2916,8 +3005,10 @@ function renderNP() {
   const d = aud.duration || cur.dur || 0;
   const song = cur.kind === 's' ? songById(cur.key.slice(2)) : null;
   n.classList.toggle('song', !!song);
+  const hasLyr = !!(song && song.lyrics && song.lyrics.length);
+  n.classList.toggle('lyron', hasLyr && npLyr);
   n.innerHTML = `<div class="grab"><button class="iconbtn" id="npClose" aria-label="Close the player">${I.down(28)}</button></div>
-    <img class="art${cur.kind === 's' ? ' sq' : ''}" src="${esc(img(cur.thumb, 750))}" alt="">
+    <img class="art${cur.kind === 's' ? ' sq' : ''}" src="${esc(img(cur.thumb, 750))}" alt="">${hasLyr ? `<div class="nplyr">${lyrHtml(song, true)}</div>` : ''}
     <div class="npbody">
       ${song ? `<div class="nk">InnerVerse Music</div>` : ''}<div class="nt">${esc(cur.title)}</div>${song ? '' : `<div class="nc" id="npC">${esc(currentChapterTitle())}</div>`}
       <input type="range" id="npR" min="0" max="${Math.max(1, Math.floor(d))}" step="1" value="${Math.floor(aud.currentTime)}" aria-label="Position">
@@ -2929,7 +3020,7 @@ function renderNP() {
         <button class="sk" id="npFwd" aria-label="Forward 30 seconds">${I.fwd(34)}<small>30</small></button>
         <button class="sk" id="npNext" aria-label="${cur.kind === 's' ? 'Next song' : 'Next chapter'}">${I.next(24)}</button>
       </div>
-      <div class="opts">${song ? `<button type="button" class="shufpill" data-shuf-toggle aria-pressed="${shuffleOn}">${I.shuffle(16)} Shuffle</button>` + songActs(song, 18).replace(/class="sact"/g, 'class="sact pill"') : `<button id="npSpeed">${speed}x speed</button><button id="npEp">Episode page</button>`}</div>
+      <div class="opts">${song ? (hasLyr ? `<button type="button" class="shufpill${npLyr ? ' on' : ''}" id="npLyr" aria-pressed="${npLyr}">${I.lyrics(16)} Lyrics</button>` : '') + `<button type="button" class="shufpill" data-shuf-toggle aria-pressed="${shuffleOn}">${I.shuffle(16)} Shuffle</button>` + songActs(song, 18).replace(/class="sact"/g, 'class="sact pill"') : `<button id="npSpeed">${speed}x speed</button><button id="npEp">Episode page</button>`}</div>
       ${song ? npEpCard(song) : ''}
     </div>
     ${cur.chapters && cur.chapters.length ? `<div class="chlist"><div class="eyebrow" style="margin:6px 8px 6px">Chapters</div><div id="npChaps">${cur.chapters.map((c, i) => `<button class="chap" data-i="${i}"><span class="tm">${clock(c.seek)}</span><span class="ct">${esc(c.title)}</span></button>`).join('')}</div></div>` : ''}`;
@@ -2945,8 +3036,9 @@ function renderNP() {
   r.addEventListener('input', () => { drag = true; $('#npT').textContent = clock(r.value); });
   r.addEventListener('change', () => { aud.currentTime = Number(r.value); drag = false; });
   r._drag = () => drag;
+  if ($('#npLyr')) $('#npLyr').addEventListener('click', () => { npLyr = !npLyr; store('iva_nplyr', npLyr ? null : '0'); n.classList.toggle('lyron', npLyr); const b = $('#npLyr'); b.classList.toggle('on', npLyr); b.setAttribute('aria-pressed', npLyr); lightLyr(true); });
   const nc = $('#npChaps'); if (nc) nc.addEventListener('click', e => { const b = e.target.closest('.chap'); if (!b) return; aud.currentTime = cur.chapters[+b.dataset.i].seek; if (aud.paused) togglePlay(); });
-  updateNP(); updateSongUI();
+  updateNP(); updateSongUI(); lightLyr(true);
 }
 function updateNP() {
   const r = $('#npR'); if (!r || !cur) return;
