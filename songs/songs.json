@@ -1,8 +1,9 @@
 {
-  "about": "Original songs made for InnerVerse episodes. The app orders songs by their episode's release date, newest first, and keeps one episode's songs in the order listed here (track order); keep this file in the same order so it reads the way the app shows it. id names the song (and its files and share page, songs/<id>/); episode is the episode's FREE slug (the /episodes/<slug> address); art is the square cover's address on images.innerversepodcast.com (copied there first), a square image in this folder, or empty to fall back to the episode's thumbnail. After any change here, run: python3 songs/build.py Two optional fields: featured (true on the one song shown at the top of the Music page on the website and in the app; keep it on one song at a time) and lyrics (a list of lines, each {t: the second it starts, l: the words as Chance wrote them, p: 1 when it starts a new verse, e: the second the singing stops, only before a long instrumental}); a song with lyrics shows them while it plays, the current line lit.",
+  "about": "Original songs made for InnerVerse episodes. The app orders songs by their episode's release date, newest first, and keeps one episode's songs in the order listed here (track order); keep this file in the same order so it reads the way the app shows it. id names the song (and its files and share page, songs/<id>/); episode is the episode's FREE slug (the /episodes/<slug> address); art is the square cover's address on images.innerversepodcast.com (copied there first), a square image in this folder, or empty to fall back to the episode's thumbnail. After any change here, run: python3 songs/build.py Two optional fields: featured (true on the one song shown at the top of the Music page on the website and in the app; keep it on one song at a time) and lyrics (a list of lines, each {t: the second it starts, l: the words as Chance wrote them, p: 1 when it starts a new verse, e: the second the singing stops, only before a long instrumental}); a song with lyrics shows them while it plays, the current line lit. slug is the song's address (the share page songs/<slug>/ and the website's /music?song=<slug>): the title alone, lowercase with hyphens, no episode or guest name (Chance, 2026-11-29); it must be unique. id stays as it is for good (it keys hearts, the mp3 file and the lock screen cover at songs/<id>/cover.jpg), and an old songs/<id>/ address forwards to the slug page.",
   "songs": [
     {
       "id": "what-is-biofield-tuning-biofield-fluency",
+      "slug": "biofield-fluency",
       "episode": "what-is-biofield-tuning",
       "episodeTitle": "Biofield Tuning Sessions & Tuning Fork Sound Healing Explained",
       "title": "Biofield Fluency",
@@ -13,6 +14,7 @@
     },
     {
       "id": "what-is-biofield-tuning-mind-and-body",
+      "slug": "mind-and-body",
       "episode": "what-is-biofield-tuning",
       "episodeTitle": "Biofield Tuning Sessions & Tuning Fork Sound Healing Explained",
       "title": "Mind and Body",
@@ -23,6 +25,7 @@
     },
     {
       "id": "astroherbalism-scorpio-boundary-medicine",
+      "slug": "boundary-medicine",
       "episode": "astroherbalism-scorpio",
       "episodeTitle": "Scorpio Herbs: Boundary Medicine of Death & Rebirth | Astro-Herbalism",
       "title": "Boundary Medicine",
@@ -33,6 +36,7 @@
     },
     {
       "id": "astroherbalism-scorpio-love-and-death",
+      "slug": "love-and-death",
       "episode": "astroherbalism-scorpio",
       "episodeTitle": "Scorpio Herbs: Boundary Medicine of Death & Rebirth | Astro-Herbalism",
       "title": "Love and Death",
@@ -43,6 +47,7 @@
     },
     {
       "id": "does-christianity-need-the-devil-dawn-of-discernment",
+      "slug": "dawn-of-discernment",
       "episode": "does-christianity-need-the-devil",
       "episodeTitle": "Does Christianity NEED the Devil? Chance Garton & Dawn Lester",
       "title": "Dawn of Discernment",
@@ -53,6 +58,7 @@
     },
     {
       "id": "does-christianity-need-the-devil-no-devil-no-priest",
+      "slug": "no-devil-no-priest",
       "episode": "does-christianity-need-the-devil",
       "episodeTitle": "Does Christianity NEED the Devil? Chance Garton & Dawn Lester",
       "title": "No Devil, No Priest",
@@ -63,6 +69,7 @@
     },
     {
       "id": "inner-whirled-32-galatea",
+      "slug": "galatea",
       "episode": "inner-whirled-32",
       "episodeTitle": "Exposing the Astrological Errors of Fomenko's New Chronology",
       "title": "Galatea",
@@ -73,6 +80,7 @@
     },
     {
       "id": "inner-whirled-32-loggia",
+      "slug": "loggia",
       "episode": "inner-whirled-32",
       "episodeTitle": "Exposing the Astrological Errors of Fomenko's New Chronology",
       "title": "Loggia",
@@ -83,6 +91,7 @@
     },
     {
       "id": "kyle-denton-herbal-dentistry-inside-out",
+      "slug": "inside-out",
       "episode": "kyle-denton-herbal-dentistry",
       "episodeTitle": "The Tooth Truths Most Dentists Won't Admit, with Kyle Denton of Tippecanoe Herbs",
       "title": "Inside Out",
@@ -93,6 +102,7 @@
     },
     {
       "id": "kyle-denton-herbal-dentistry-the-whole-tooth",
+      "slug": "the-whole-tooth",
       "episode": "kyle-denton-herbal-dentistry",
       "episodeTitle": "The Tooth Truths Most Dentists Won't Admit, with Kyle Denton of Tippecanoe Herbs",
       "title": "The Whole Tooth",
@@ -103,6 +113,7 @@
     },
     {
       "id": "astroherbalism-libra-image-of-air",
+      "slug": "image-of-air",
       "episode": "astroherbalism-libra",
       "episodeTitle": "Libra Herbs: What Makes a Plant Venusian? | Astro-Herbalism",
       "title": "Image of Air",
@@ -113,6 +124,7 @@
     },
     {
       "id": "inner-whirled-31-astronomical-dating",
+      "slug": "astronomical-dating",
       "episode": "inner-whirled-31",
       "episodeTitle": "Is Fomenko Legit? | Checking the Receipts On New Chronology",
       "title": "Astronomical Dating",
@@ -123,6 +135,7 @@
     },
     {
       "id": "inner-whirled-31-eclipse-triad",
+      "slug": "eclipse-triad",
       "episode": "inner-whirled-31",
       "episodeTitle": "Is Fomenko Legit? | Checking the Receipts On New Chronology",
       "title": "Eclipse Triad",
@@ -133,6 +146,7 @@
     },
     {
       "id": "dawn-lester-terrain-parenting-listen-to-them",
+      "slug": "listen-to-them",
       "episode": "dawn-lester-terrain-parenting",
       "episodeTitle": "What Really Makes Kids Sick? Dawn Lester on Terrain Parenting",
       "title": "Listen To Them",
@@ -143,6 +157,7 @@
     },
     {
       "id": "dawn-lester-terrain-parenting-database-of-names-and-addresses",
+      "slug": "database-of-names-and-addresses",
       "episode": "dawn-lester-terrain-parenting",
       "episodeTitle": "What Really Makes Kids Sick? Dawn Lester on Terrain Parenting",
       "title": "Database of Names and Addresses",
@@ -153,6 +168,7 @@
     },
     {
       "id": "inner-whirled-30-tartar-cartographer",
+      "slug": "tartar-cartographer",
       "episode": "inner-whirled-30",
       "episodeTitle": "Why Was Tartaria Erased From The Map? Grand Tartary Explained",
       "title": "Tartar Cartographer",
@@ -163,6 +179,7 @@
     },
     {
       "id": "inner-whirled-30-tartaros-empire",
+      "slug": "tartaros-empire",
       "episode": "inner-whirled-30",
       "episodeTitle": "Why Was Tartaria Erased From The Map? Grand Tartary Explained",
       "title": "Tartaros Empire",
@@ -173,6 +190,7 @@
     },
     {
       "id": "inner-whirled-30-tartaria-marginalia",
+      "slug": "tartaria-marginalia",
       "episode": "inner-whirled-30",
       "episodeTitle": "Why Was Tartaria Erased From The Map? Grand Tartary Explained",
       "title": "Tartaria Marginalia",
@@ -183,6 +201,7 @@
     },
     {
       "id": "nathanoakley1980-1980",
+      "slug": "1980",
       "episode": "nathanoakley1980",
       "episodeTitle": "Nathan Oakley: Why the Globe Needs a Flat Earth",
       "title": "1980",
@@ -193,6 +212,7 @@
     },
     {
       "id": "nathanoakley1980-dnbearings",
+      "slug": "dnbearings",
       "episode": "nathanoakley1980",
       "episodeTitle": "Nathan Oakley: Why the Globe Needs a Flat Earth",
       "title": "DnBearings",
@@ -203,6 +223,7 @@
     },
     {
       "id": "astrotheology-101-astrotheology-101",
+      "slug": "astrotheology-101",
       "episode": "astrotheology-101",
       "episodeTitle": "What Connects Christianity, Tarot & the Stars? Astrotheology 101 with Chance Garton & Meg Moonbeam",
       "title": "Astrotheology 101",
@@ -213,6 +234,7 @@
     },
     {
       "id": "astrotheology-101-tetramorph",
+      "slug": "tetramorph",
       "episode": "astrotheology-101",
       "episodeTitle": "What Connects Christianity, Tarot & the Stars? Astrotheology 101 with Chance Garton & Meg Moonbeam",
       "title": "Tetramorph",
@@ -223,6 +245,7 @@
     },
     {
       "id": "astroherbalism-virgo-distilling-perfection",
+      "slug": "distilling-perfection",
       "episode": "astroherbalism-virgo",
       "episodeTitle": "Virgo Season Herbs: Gentle Plant Medicine for Digestion, Nerves & Calm | Astro Herbalism",
       "title": "Distilling Perfection",
@@ -233,6 +256,7 @@
     },
     {
       "id": "keys-to-the-tarot-keys-to-the-tarot",
+      "slug": "keys-to-the-tarot",
       "episode": "keys-to-the-tarot",
       "episodeTitle": "The Hidden Science of Tarot | Marty Leeds & Mario Garza",
       "title": "Keys to the Tarot",
@@ -243,6 +267,7 @@
     },
     {
       "id": "keys-to-the-tarot-the-holy-fool",
+      "slug": "the-holy-fool",
       "episode": "keys-to-the-tarot",
       "episodeTitle": "The Hidden Science of Tarot | Marty Leeds & Mario Garza",
       "title": "The Holy Fool",
@@ -253,6 +278,7 @@
     },
     {
       "id": "inner-whirled-29-fleeced",
+      "slug": "fleeced",
       "episode": "inner-whirled-29",
       "episodeTitle": "The Greek Myth That Wasn't Greek: Jason & the Argonauts",
       "title": "Fleeced",
@@ -263,6 +289,7 @@
     },
     {
       "id": "inner-whirled-29-argonautical",
+      "slug": "argonautical",
       "episode": "inner-whirled-29",
       "episodeTitle": "The Greek Myth That Wasn't Greek: Jason & the Argonauts",
       "title": "Argonautical",
@@ -273,6 +300,7 @@
     },
     {
       "id": "great-chicago-fire-grand-fire-trine",
+      "slug": "grand-fire-trine",
       "episode": "great-chicago-fire",
       "episodeTitle": "Was Chicago Firebombed? Tartaria & the Great Fire Conspiracy",
       "title": "Grand Fire Trine",
@@ -283,6 +311,7 @@
     },
     {
       "id": "great-chicago-fire-the-great-fire",
+      "slug": "the-great-fire",
       "episode": "great-chicago-fire",
       "episodeTitle": "Was Chicago Firebombed? Tartaria & the Great Fire Conspiracy",
       "title": "The Great Fire",
@@ -293,6 +322,7 @@
     },
     {
       "id": "inner-whirled-28-old-jacks-tall-tales",
+      "slug": "ol-jacks-tall-tales",
       "episode": "inner-whirled-28",
       "episodeTitle": "This Guy Claimed He Found a Tartaria Witness. Is it Real?",
       "title": "Ol' Jack's Tall Tales",
@@ -303,6 +333,7 @@
     },
     {
       "id": "inner-whirled-28-council-grove",
+      "slug": "council-grove",
       "episode": "inner-whirled-28",
       "episodeTitle": "This Guy Claimed He Found a Tartaria Witness. Is it Real?",
       "title": "Council Grove",
@@ -313,6 +344,7 @@
     },
     {
       "id": "leo-astroherbalism-leo-electro",
+      "slug": "leo-electro",
       "episode": "leo-astroherbalism",
       "episodeTitle": "Leo Herbs: St John's Wort, Motherwort, Angelica, Sunflower, Hawthorn | Astro Herbalism",
       "title": "Leo Electro",
@@ -323,6 +355,7 @@
     },
     {
       "id": "tamara-sheville-science-fiction",
+      "slug": "science-fiction",
       "episode": "tamara-sheville",
       "episodeTitle": "Can You Prove Earth Is Round? Tamara Sheville's Level Plane Poems",
       "title": "Science Fiction",
@@ -333,6 +366,7 @@
     },
     {
       "id": "tamara-sheville-spaghettification",
+      "slug": "spaghettification",
       "episode": "tamara-sheville",
       "episodeTitle": "Can You Prove Earth Is Round? Tamara Sheville's Level Plane Poems",
       "title": "Spaghettification",
@@ -343,6 +377,7 @@
     },
     {
       "id": "atoms-dont-exist-flux-head",
+      "slug": "flux-head",
       "episode": "atoms-dont-exist",
       "episodeTitle": "You Can't Prove Atoms Exist, w/ PhD Steven Young (Hedflux) & Marty Leeds (Gnostic Academy)",
       "title": "Flux Head",
@@ -353,6 +388,7 @@
     },
     {
       "id": "atoms-dont-exist-atomism",
+      "slug": "atomism",
       "episode": "atoms-dont-exist",
       "episodeTitle": "You Can't Prove Atoms Exist, w/ PhD Steven Young (Hedflux) & Marty Leeds (Gnostic Academy)",
       "title": "Atomism",
@@ -363,6 +399,7 @@
     },
     {
       "id": "inner-whirled-27-tartarian-madness",
+      "slug": "tartarian-madness",
       "episode": "inner-whirled-27",
       "episodeTitle": "They Lied About Tartaria: Insane Asylums and the 1800s Reset Evidence Explained",
       "title": "Tartarian Madness",
@@ -373,6 +410,7 @@
     },
     {
       "id": "inner-whirled-27-asylum-theory",
+      "slug": "asylum-theory",
       "episode": "inner-whirled-27",
       "episodeTitle": "They Lied About Tartaria: Insane Asylums and the 1800s Reset Evidence Explained",
       "title": "Asylum Theory",
@@ -383,6 +421,7 @@
     },
     {
       "id": "meg-moonbeam-basket-of-stars",
+      "slug": "basket-of-stars",
       "episode": "meg-moonbeam",
       "episodeTitle": "Secret Superpowers In Your Chart: Chiron, Natal Eclipses, & Advanced Astrology with Meg Moonbeam",
       "title": "Basket of Stars",
@@ -393,6 +432,7 @@
     },
     {
       "id": "meg-moonbeam-moonbeam",
+      "slug": "moonbeam",
       "episode": "meg-moonbeam",
       "episodeTitle": "Secret Superpowers In Your Chart: Chiron, Natal Eclipses, & Advanced Astrology with Meg Moonbeam",
       "title": "Moonbeam",
@@ -403,6 +443,7 @@
     },
     {
       "id": "inner-whirled-26-periodicals",
+      "slug": "periodicals",
       "episode": "inner-whirled-26",
       "episodeTitle": "Tartaria and 1800s Insane Asylums: Debunking the Conspiracy Claims with Historical Records",
       "title": "Periodicals",
@@ -413,6 +454,7 @@
     },
     {
       "id": "inner-whirled-26-ragtime-investigation",
+      "slug": "ragtime-investigation",
       "episode": "inner-whirled-26",
       "episodeTitle": "Tartaria and 1800s Insane Asylums: Debunking the Conspiracy Claims with Historical Records",
       "title": "Ragtime Investigation",
@@ -423,6 +465,7 @@
     },
     {
       "id": "inner-whirled-25-white-city",
+      "slug": "white-city",
       "episode": "inner-whirled-25",
       "episodeTitle": "Tartaria and the 1893 World's Fair: Debunking the Conspiracy Claims with Historical Records",
       "title": "White City",
@@ -433,6 +476,7 @@
     },
     {
       "id": "inner-whirled-25-suspicions",
+      "slug": "suspicions",
       "episode": "inner-whirled-25",
       "episodeTitle": "Tartaria and the 1893 World's Fair: Debunking the Conspiracy Claims with Historical Records",
       "title": "Suspicions",
@@ -443,6 +487,7 @@
     },
     {
       "id": "chris-crutchfield-the-skeleton",
+      "slug": "the-skeleton",
       "episode": "chris-crutchfield",
       "episodeTitle": "The Internet of Bodies Wants To Hijack Your Biofield | Chris Crutchfield, Biopsy of a Psyop, 67",
       "title": "The Skeleton",
@@ -453,6 +498,7 @@
     },
     {
       "id": "astroherbalism-cancer-lunar-lazy-river",
+      "slug": "lunar-lazy-river",
       "episode": "astroherbalism-cancer",
       "episodeTitle": "Cancer Season Herbs: Linden, Willow, Marshmallow, Aloe | Astro Herbalism",
       "title": "Lunar Lazy River",
@@ -463,6 +509,7 @@
     },
     {
       "id": "astroherbalism-gemini-totally-mintal",
+      "slug": "totally-mintal",
       "episode": "astroherbalism-gemini",
       "episodeTitle": "Gemini Herbs: Mercury, Cedar, Holy Basil & The Mint Mystery | Astro-Herbalism",
       "title": "Totally Mintal",
@@ -473,6 +520,7 @@
     },
     {
       "id": "golden-orphism-book-the-golden-book",
+      "slug": "the-golden-book",
       "episode": "golden-orphism-book",
       "episodeTitle": "The Golden Orphism Book: Is It Real? A Forensic Analysis of the \"Oldest Book In The World\"",
       "title": "The Golden Book",
@@ -483,6 +531,7 @@
     },
     {
       "id": "jason-quitt-shining-island-the-shining-island",
+      "slug": "the-shining-island",
       "episode": "jason-quitt-shining-island",
       "episodeTitle": "The Real Atlantis: Fall of the Pole Star & World Cataclysms | Jason Quitt on The Shining Island",
       "title": "The Shining Island",
@@ -493,6 +542,7 @@
     },
     {
       "id": "jason-quitt-shining-island-fallen-star",
+      "slug": "fallen-star",
       "episode": "jason-quitt-shining-island",
       "episodeTitle": "The Real Atlantis: Fall of the Pole Star & World Cataclysms | Jason Quitt on The Shining Island",
       "title": "Fallen Star",
@@ -503,6 +553,7 @@
     },
     {
       "id": "brandy-gillmore-never-give-up",
+      "slug": "never-give-up",
       "episode": "brandy-gillmore",
       "episodeTitle": "Doctors Said She'd Never Heal. Her Mind Proved Them Wrong. | Brandy Gillmore",
       "title": "Never Give Up",
@@ -513,6 +564,7 @@
     },
     {
       "id": "brandy-gillmore-brandy-neat",
+      "slug": "brandy-neat",
       "episode": "brandy-gillmore",
       "episodeTitle": "Doctors Said She'd Never Heal. Her Mind Proved Them Wrong. | Brandy Gillmore",
       "title": "Brandy Neat",
@@ -523,6 +575,7 @@
     },
     {
       "id": "revelation-mind-war-inner-whirled-23-flawed-apocalypse",
+      "slug": "flawed-apocalypse",
       "episode": "revelation-mind-war-inner-whirled-23",
       "episodeTitle": "The Bible's Scariest Book Is a Forgery: Revelation Mind War",
       "title": "Flawed Apocalypse",
@@ -533,6 +586,7 @@
     },
     {
       "id": "revelation-mind-war-inner-whirled-23-dropacalypse",
+      "slug": "dropacalypse",
       "episode": "revelation-mind-war-inner-whirled-23",
       "episodeTitle": "The Bible's Scariest Book Is a Forgery: Revelation Mind War",
       "title": "Dropacalypse",
@@ -543,6 +597,7 @@
     },
     {
       "id": "mike-winner-ai-winning-the-future",
+      "slug": "winning-the-future",
       "episode": "mike-winner-ai",
       "episodeTitle": "The AI Mirror: Decoding the Black Magic of Artificial Intelligence | Mike Winner (TerrainTV)",
       "title": "Winning the Future",
@@ -553,6 +608,7 @@
     },
     {
       "id": "mike-winner-ai-irreplaceable",
+      "slug": "irreplaceable",
       "episode": "mike-winner-ai",
       "episodeTitle": "The AI Mirror: Decoding the Black Magic of Artificial Intelligence | Mike Winner (TerrainTV)",
       "title": "Irreplaceable",
@@ -563,6 +619,7 @@
     },
     {
       "id": "12-gates-new-jerusalem-zodiac-inner-whirled-22-twelve-gates",
+      "slug": "twelve-gates",
       "episode": "12-gates-new-jerusalem-zodiac-inner-whirled-22",
       "episodeTitle": "The Manger Cave, the Virgin Mary and the 12 Zodiac Gates of New Jerusalem",
       "title": "Twelve Gates",
@@ -573,6 +630,7 @@
     },
     {
       "id": "symbolic-studies-wheel-the-bull-wheel",
+      "slug": "the-bull-wheel",
       "episode": "symbolic-studies-wheel",
       "episodeTitle": "Mario Garza (Symbolic Studies) | The Wheel, the Bull, and the Chariot That Doesn’t Move",
       "title": "The Bull Wheel",
@@ -583,6 +641,7 @@
     },
     {
       "id": "symbolic-studies-wheel-taurusoid",
+      "slug": "taurusoid",
       "episode": "symbolic-studies-wheel",
       "episodeTitle": "Mario Garza (Symbolic Studies) | The Wheel, the Bull, and the Chariot That Doesn’t Move",
       "title": "Taurusoid",
@@ -593,6 +652,7 @@
     },
     {
       "id": "doctor-craig-koniver-electric-oceans",
+      "slug": "electric-oceans",
       "episode": "doctor-craig-koniver",
       "episodeTitle": "The Future of REAL Medicine: What's Next? with Doctor Craig Koniver",
       "title": "Electric Oceans",

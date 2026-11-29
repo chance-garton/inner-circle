@@ -558,7 +558,11 @@ html.member .featsong{background:radial-gradient(120% 140% at 0% 0%,rgba(216,170
 .featsong .fs-acts .btn{flex:1;min-height:44px;margin-right:4px}
 .featsong .fs-acts .btn.on .sic{color:inherit}
 .featsong .eplink{display:inline-flex;align-items:center;gap:3px;margin:8px 0 0;font-size:13px;font-weight:700;color:var(--accent)}
-.featsong .fs-lk{display:flex;align-items:center;gap:7px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.featsong .fs-lk,.featsong .lyr{display:none}
+.featsong.open .lyr{display:block}
+.featsong.open .fs-lk{display:flex}
+.featsong:not(.open){padding-bottom:12px}
+.featsong .fs-lk{align-items:center;gap:7px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .lyr{position:relative;height:300px;overflow-y:auto;overscroll-behavior:contain;padding:4px 2px 40%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 56px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 56px),transparent 100%);scrollbar-width:none}
 .lyr::-webkit-scrollbar{display:none}
 .lyr .ly{margin:0;padding:2px 0;font-weight:800;font-size:20px;line-height:1.32;color:rgba(233,238,246,0.86);transform-origin:left center;transition:color .3s,transform .3s,text-shadow .3s;cursor:pointer}
@@ -740,7 +744,7 @@ html.member [data-song].on .spp{box-shadow:0 0 0 4px rgba(216,170,60,0.3)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-11-29a';
+const VERSION = '2026-11-29b';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -1040,13 +1044,13 @@ function sortSongs() {
   const d = songDate;
   SONGLIST = SONGLIST.map((s, i) => [s, i]).sort((a, b) => d(b[0]).localeCompare(d(a[0])) || a[1] - b[1]).map(x => x[0]);
 }
-function songById(id) { return id ? SONGLIST.find(s => s.id === id) || null : null; }
+function songById(id) { return id ? SONGLIST.find(s => s.id === id) || SONGLIST.find(s => s.slug === id) || null : null; } // the id, or the title-only slug from a shared link
 function songsFor(epSlug) { return epSlug ? SONGLIST.filter(s => s.episode === epSlug) : []; }
 function songEp(s) { return S.lib ? pick(S.lib.bySlug['e:' + s.episode] || null) : null; }
 function songEpTitle(s) { const ep = songEp(s); return ep ? ep.title : (s.episodeTitle || 'an InnerVerse episode'); }
 // square art; until Chance sends a song's art, the episode's thumbnail stands in (cropped square)
 function songArtUrl(s, w) { if (s.art) return /^https?:\/\//.test(s.art) ? img(s.art, w || 500) : SONGS + s.art; const ep = songEp(s); return ep ? img(ep.thumb, w || 500) : LOGO; }
-function songUrl(s) { return location.origin + '/songs/' + s.id + '/'; }
+function songUrl(s) { return location.origin + '/songs/' + (s.slug || s.id) + '/'; }
 function songPlaying(s) { return !!(cur && cur.key === 's:' + s.id && !aud.paused && !isSilent()); }
 function playSong(s, at) {
   if (!s) return;
@@ -1067,6 +1071,8 @@ function lyrHtml(s, big) {
 const LYR_LEAD = 0.2;
 function lightLyr(jump) {
   const id = cur && cur.kind === 's' ? cur.key.slice(2) : '', now = aud.currentTime || 0;
+  // the featured song's lyrics open only once it has been played (Chance, 2026-11-29), and close when another track takes over
+  $$('.featsong').forEach(f => { if (id && f.dataset.row === id && !isSilent() && (now > 0 || !aud.paused)) f.classList.add('open'); else if (f.dataset.row !== id) f.classList.remove('open'); });
   $$('.lyr').forEach(box => {
     const mine = !!id && box.dataset.lyr === id && !isSilent();
     box.classList.toggle('live', mine && (now > 0 || !aud.paused));
@@ -1076,10 +1082,11 @@ function lightLyr(jump) {
       for (let i = 0; i < lines.length; i++) { if (+lines[i].dataset.t - LYR_LEAD <= now) a = i; else break; }
       if (a > -1 && lines[a].dataset.e != null && now > +lines[a].dataset.e) a = -1;
     }
+    if (!box.clientHeight) { box._a = undefined; return; } // closed: lit when it opens
     if (box._a === a && !jump) return;
     box._a = a;
     lines.forEach((l, i) => { l.classList.toggle('on', i === a); l.classList.toggle('past', a > -1 && i < a); });
-    if (a < 0 || (box._held && Date.now() - box._held < 4000) || !box.clientHeight) return;
+    if (a < 0 || (box._held && Date.now() - box._held < 4000)) return;
     const ln = lines[a], top = Math.max(0, ln.offsetTop - box.clientHeight * 0.36 + ln.offsetHeight / 2);
     box.scrollTo({ top, behavior: jump || document.documentElement.classList.contains('nofx') ? 'auto' : 'smooth' });
   });
@@ -1229,7 +1236,7 @@ function featuredBlock() {
   const s = featuredSong(); if (!s) return '';
   const ep = songEp(s), has = !!(s.lyrics && s.lyrics.length);
   return `<section class="featsong" data-row="${esc(s.id)}">
-    <div class="fs-top"><button class="songhit" data-song="${esc(s.id)}" aria-label="Play ${esc(s.title)}">${songArt(s, 500)}</button>
+    <div class="fs-top"><button class="songhit" data-song="${esc(s.id)}" aria-label="Play ${esc(s.title)}"><span class="artw"><img class="art" src="${esc(songArtUrl(s, 500))}" alt=""></span></button>
       <div class="fs-info"><div class="eyebrow">${I.music(13)} Featured song</div><button class="stitle" data-song="${esc(s.id)}">${esc(s.title)}</button>
       <span class="l">${esc(songEpTitle(s))}</span><span class="d">${[s.seconds ? clock(s.seconds) : '', songDate(s) ? fmtDate(songDate(s)) : ''].filter(Boolean).join(' · ')}</span></div></div>
     <div class="fs-acts"><button type="button" class="btn" data-song="${esc(s.id)}"><span class="sic" data-sz="18">${I.play(18)}</span><span class="slbl">Play</span></button>${songActs(s, 20)}</div>
@@ -1244,6 +1251,7 @@ function songsRow() {
 // the Episode songs page (#/songs, or #/songs/<id> from a shared link: that song is shown first)
 function openSongs(id) {
   const v = $('#ep');
+  const ls = songById(id); if (ls) id = ls.id; // a link may carry the slug
   v.hidden = false;
   if (epShown !== 'songs') {
     const h = leaveVideo();
@@ -2838,7 +2846,7 @@ aud.addEventListener('timeupdate', () => {
   if (now - lastSave > 5000) { lastSave = now; saveProg(cur.key, aud.currentTime, aud.duration || cur.dur); }
   updateMini();
   if (npOpen) updateNP();
-  if (cur.kind === 's') lightLyr();
+  lightLyr();
   if (EPV && EPV.key === cur.key) { const s = $('#lbSub'); if (s) s.textContent = currentChapterTitle() || clock(aud.currentTime); markChapter(); }
 });
 // After a call or another app interrupts (build 2026-10-21c, an experiment, Chance: a spam call stopped a song in the car and Audible

@@ -1784,7 +1784,7 @@ function unfurlHtml(e, kind, slug, tag) {
 // on the website the card plays it here with one shared audio element.
 let SONGS_P = null; const SONGS_BY = {}, SONG_ORDER = {};
 function loadSongs() {
-  if (!SONGS_P) SONGS_P = fetch(SONGS_URL + 'songs.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { (j.songs || []).forEach((x, i) => { if (x && x.id) { SONGS_BY[x.id] = x; SONG_ORDER[x.id] = i; } }); }).catch(() => { SONGS_P = null; });
+  if (!SONGS_P) SONGS_P = fetch(SONGS_URL + 'songs.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { (j.songs || []).forEach((x, i) => { if (x && x.id) { SONGS_BY[x.id] = x; SONG_ORDER[x.id] = i; if (x.slug) { SONGS_BY[x.slug] = x; SONG_ORDER[x.slug] = i; } } }); }).catch(() => { SONGS_P = null; });
   return SONGS_P || Promise.resolve();
 }
 const SP = { a: null, id: '', appId: '', appOn: false };

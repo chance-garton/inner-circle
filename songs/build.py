@@ -174,6 +174,14 @@ footer a{{color:var(--lapis-lit);font-weight:700;text-decoration:none}}
 </html>
 '''
 
+FORWARD = '''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{title} | InnerVerse Music</title>
+<link rel="canonical" href="{url}"><meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={url}">
+<script>location.replace("{url}" + location.search + location.hash);</script>
+</head><body><p><a href="{url}">{title}</a></p></body></html>
+'''
+
 
 def main():
     with open(os.path.join(ROOT, 'songs.json')) as f:
@@ -182,6 +190,7 @@ def main():
     built = set()
     for s in songs:
         sid = s['id']
+        slug = s.get('slug') or sid   # the address (2026-11-29: the title alone); the id folder keeps the cover and forwards
         ep = eps.get(s['episode'], {})
         ep_title = s.get('episodeTitle') or ep.get('title') or 'an InnerVerse episode'
         thumb = (ep.get('thumb') or '').split('?')[0]
@@ -190,21 +199,27 @@ def main():
 
         def sib(x):
             a = full_art(x.get('art'), 300) if x.get('art') else (thumb_at(thumb, 300) if thumb else '')
-            return (f'<a href="{BASE}{html.escape(x["id"])}/">{img_tag(a, 300)}'
+            return (f'<a href="{BASE}{html.escape(x.get("slug") or x["id"])}/">{img_tag(a, 300)}'
                     f'<span>{html.escape(x["title"])}<small>{clock(x.get("seconds"))}</small></span></a>')
         more = (f'<div class="more"><h2>More songs from this episode</h2>{"".join(sib(x) for x in siblings)}</div>'
                 if siblings else '')
         page = PAGE.format(
             title=html.escape(s['title']), id=html.escape(sid),
             desc=html.escape(f'An original InnerVerse song from the episode {ep_title}.'),
-            url=f'{BASE}{sid}/', art=html.escape(art), art_img=img_tag(art, 750, 'art', 'Art for ' + s['title']), logo=LOGO, audio=f'{AUDIO}{html.escape(s["file"])}',
+            url=f'{BASE}{slug}/', art=html.escape(art), art_img=img_tag(art, 750, 'art', 'Art for ' + s['title']), logo=LOGO, audio=f'{AUDIO}{html.escape(s["file"])}',
             ep_title=html.escape(ep_title), ep_url=f'{SITE}/episodes/{html.escape(s["episode"])}',
             length=f' · {clock(s["seconds"])}' if s.get('seconds') else '', more=more, site=SITE)
-        os.makedirs(os.path.join(ROOT, sid), exist_ok=True)
-        with open(os.path.join(ROOT, sid, 'index.html'), 'w') as f:
+        os.makedirs(os.path.join(ROOT, slug), exist_ok=True)
+        with open(os.path.join(ROOT, slug, 'index.html'), 'w') as f:
             f.write(page)
         write_cover(sid, full_art(s['art'], 1000) if s.get('art') else (thumb_at(thumb, 1000) if thumb else ''))
-        built.add(sid)
+        built.add(slug)
+        if slug != sid:
+            # links shared before 2026-11-29 point at songs/<id>/: forward them (the folder also holds the lock screen cover)
+            os.makedirs(os.path.join(ROOT, sid), exist_ok=True)
+            with open(os.path.join(ROOT, sid, 'index.html'), 'w') as f:
+                f.write(FORWARD.format(url=f'{BASE}{slug}/', title=html.escape(s['title'])))
+            built.add(sid)
     for name in os.listdir(ROOT):
         p = os.path.join(ROOT, name)
         if os.path.isdir(p) and name not in built and os.path.exists(os.path.join(p, 'index.html')):
