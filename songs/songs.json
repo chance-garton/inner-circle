@@ -1,5 +1,5 @@
 {
-  "about": "Original songs made for InnerVerse episodes. The app orders songs by their episode's release date, newest first, and keeps one episode's songs in the order listed here (track order); keep this file in the same order so it reads the way the app shows it. id names the song (and its files and share page, songs/<id>/); episode is the episode's FREE slug (the /episodes/<slug> address); art is the square cover's address on images.innerversepodcast.com (copied there first), a square image in this folder, or empty to fall back to the episode's thumbnail. After any change here, run: python3 songs/build.py",
+  "about": "Original songs made for InnerVerse episodes. The app orders songs by their episode's release date, newest first, and keeps one episode's songs in the order listed here (track order); keep this file in the same order so it reads the way the app shows it. id names the song (and its files and share page, songs/<id>/); episode is the episode's FREE slug (the /episodes/<slug> address); art is the square cover's address on images.innerversepodcast.com (copied there first), a square image in this folder, or empty to fall back to the episode's thumbnail. After any change here, run: python3 songs/build.py Two optional fields: featured (true on the one song shown at the top of the Music page on the website and in the app; keep it on one song at a time) and lyrics (a list of lines, each {t: the second it starts, l: the words as Chance wrote them, p: 1 when it starts a new verse, e: the second the singing stops, only before a long instrumental}); a song with lyrics shows them while it plays, the current line lit.",
   "songs": [
     {
       "id": "what-is-biofield-tuning-biofield-fluency",
@@ -590,6 +590,60 @@
       "art": "https://images.innerversepodcast.com/sq/7f134e4d-4d40-4f50-ba5e-634d19fce315/mario-garza-bull/orig.jpg",
       "seconds": 246,
       "added": "2026-10-26"
+    },
+    {
+      "id": "doctor-craig-koniver-electric-oceans",
+      "episode": "doctor-craig-koniver",
+      "episodeTitle": "The Future of REAL Medicine: What's Next? with Doctor Craig Koniver",
+      "title": "Electric Oceans",
+      "file": "doctor-craig-koniver-electric-oceans.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-doctor-craig-koniver/electric-oceans-song-cover/orig.jpg",
+      "seconds": 190,
+      "added": "2026-11-29",
+      "featured": true,
+      "lyrics": [
+        {"t": 15.58, "l": "When did we get …"},
+        {"t": 18.9, "l": "So dissonant"},
+        {"t": 22.04, "l": "Is being sick", "p": 1},
+        {"t": 25.29, "l": "Permanent?"},
+        {"t": 27.89, "l": "Is a disease", "p": 1},
+        {"t": 28.91, "l": "Your identity?"},
+        {"t": 30.08, "l": "What does it mean", "p": 1},
+        {"t": 31.92, "l": "Who are you really?"},
+        {"t": 34.5, "l": "Just a body or", "p": 1},
+        {"t": 35.79, "l": "are you energy?"},
+        {"t": 38.52, "l": "A Field of feeling…", "p": 1},
+        {"t": 42.71, "l": "And frequencies"},
+        {"t": 47.01, "l": "We’re memories…", "p": 1},
+        {"t": 52.65, "l": "in motion"},
+        {"t": 62.1, "l": "Like electric…", "p": 1},
+        {"t": 65.34, "l": "oceans.", "e": 66.3},
+        {"t": 85.73, "l": "Left our herbalists", "p": 1},
+        {"t": 87.39, "l": "And got pharmacists"},
+        {"t": 88.6, "l": "Asking the experts"},
+        {"t": 90.11, "l": "instead of our own hearts."},
+        {"t": 91.85, "l": "Diets and regimens", "p": 1},
+        {"t": 93.76, "l": "Toxic medicine"},
+        {"t": 94.9, "l": "sick and depressed"},
+        {"t": 96.32, "l": "Exhausted and stressed"},
+        {"t": 97.97, "l": "It’s safe to express", "p": 1},
+        {"t": 99.49, "l": "Don’t have to repress"},
+        {"t": 101.36, "l": "You’ve got permission"},
+        {"t": 102.92, "l": "Health is your mission"},
+        {"t": 104.52, "l": "Life isn’t one-size-fits-all."},
+        {"t": 107.81, "l": "You are not a protocol."},
+        {"t": 110.98, "l": "Breaking the pattern", "p": 1},
+        {"t": 112.54, "l": "Clearing the static"},
+        {"t": 114.11, "l": "Symptoms are symbols,"},
+        {"t": 115.84, "l": "pain is a signal"},
+        {"t": 117.92, "l": "Your body knows"},
+        {"t": 119.54, "l": "the song of your soul."},
+        {"t": 122.86, "l": "Here we go", "p": 1, "e": 124.1},
+        {"t": 136.6, "l": "We’re memories…", "p": 1},
+        {"t": 142.23, "l": "in motion"},
+        {"t": 151.7, "l": "Like electric…", "p": 1},
+        {"t": 154.91, "l": "oceans.", "e": 156.0}
+      ]
     }
   ]
 }
