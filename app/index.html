@@ -141,6 +141,16 @@ html:not(.member) .chip.on{color:#0A0F1C}
 .media{background:#000;border-radius:0;overflow:hidden;margin:0 -16px}
 .media .frame{position:relative;aspect-ratio:16/9;width:100%;background:#000}
 .media .frame iframe,.media .frame .ytp{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* full screen on an iPad home-screen app, where iPadOS turns off the browser's own full screen and YouTube hides its button */
+.mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vfbtn{height:36px;padding:0 16px;margin:14px 0 0;border-radius:999px;background:var(--card);color:var(--ink);font-weight:800;font-size:14px;display:flex;align-items:center;gap:7px}
+.vfbtn[hidden]{display:none}
+.vfbar{display:none}
+html.vfull,html.vfull body{overflow:hidden}
+html.vfull .media{position:fixed;inset:0;z-index:200;margin:0;border-radius:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html.vfull .media .vfbar{display:flex;justify-content:flex-end;flex:none;padding:6px 8px}
+html.vfull .media .vfbar button{height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,0.14);color:#fff;font-weight:800;font-size:14px}
+html.vfull .media .frame{flex:1;aspect-ratio:auto;height:auto}
 .media .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
 .media .bigplay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(10,15,28,0) 40%,rgba(10,15,28,0.65))}
 .media .bigplay span{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-gold);box-shadow:0 10px 30px rgba(0,0,0,0.5)}
@@ -744,7 +754,7 @@ html.member [data-song].on .spp{box-shadow:0 0 0 4px rgba(216,170,60,0.3)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-11-29b';
+const VERSION = '2026-12-01a';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -2501,6 +2511,16 @@ function renderLock(it) {
   bindBack();
 }
 
+// iPadOS turns the browser's full screen off inside a home-screen app, so YouTube and Vimeo hide their full screen
+// buttons there (an iPad listener, 2026-12-01). Phones keep their own native full screen. This button fills the screen instead.
+const NEED_VFULL = !(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !/iPhone|iPod/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+function vfull(on) {
+  document.documentElement.classList.toggle('vfull', !!on);
+  const b = $('#vfBtn'); if (b) b.setAttribute('aria-pressed', String(!!on));
+}
+window.addEventListener('hashchange', () => vfull(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('vfull')) vfull(false); });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.vfbar button')) vfull(false); });
 function epMode() { return load('iva_mode') || 'watch'; }
 function renderEpisode() {
   const E = EPV, v = $('#ep');
@@ -2519,7 +2539,7 @@ function renderEpisode() {
   v.innerHTML = `<header class="hdr"><div class="row"><button class="iconbtn" id="epBack" aria-label="Back">${I.back(24)}</button><span class="eptitle-mini">${esc(E.title)}</span><button class="iconbtn savebtn${(libGet(E.it) || {}).saved ? ' on' : ''}" id="epSave" aria-label="Save to my library" aria-pressed="${!!(libGet(E.it) || {}).saved}">${I.heart(22, (libGet(E.it) || {}).saved)}</button><button class="iconbtn" id="epShare" aria-label="Share">${I.share(21)}</button></div></header>
   <div class="wrap">
     <div class="media" id="media"></div>
-    ${hasVideo && hasAudio ? `<div class="toggle" role="tablist"><button data-mode="watch" class="${mode === 'watch' ? 'on' : ''}">${I.video(18)} Watch</button><button data-mode="listen" class="${mode === 'listen' ? 'on' : ''}">${I.head(18)} Listen</button></div>` : ''}
+    ${hasVideo && (hasAudio || NEED_VFULL) ? `<div class="mrow">${hasAudio ? `<div class="toggle" role="tablist"><button data-mode="watch" class="${mode === 'watch' ? 'on' : ''}">${I.video(18)} Watch</button><button data-mode="listen" class="${mode === 'listen' ? 'on' : ''}">${I.head(18)} Listen</button></div>` : ''}${NEED_VFULL ? `<button type="button" class="vfbtn" id="vfBtn" aria-pressed="false"${mode === 'watch' ? '' : ' hidden'}>Full screen</button>` : ''}</div>` : ''}
     <div id="listenBox"></div>
     <div class="crumb">${crumb.join(' / ')}${tail ? ' · ' + tail : ''}</div>
     <h1 class="title">${esc(E.title)}</h1>
@@ -2549,6 +2569,7 @@ function renderEpisode() {
   });
   $$('.acc>button', v).forEach(b => b.addEventListener('click', () => b.parentElement.classList.toggle('open')));
   $$('.toggle button', v).forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
+  const vfb = $('#vfBtn', v); if (vfb) vfb.addEventListener('click', () => vfull(true));
   $$('.guest .b', v).forEach(b => b.addEventListener('click', () => b.classList.toggle('full')));
   const nb = $('#notesBtn'); if (nb) nb.addEventListener('click', getNotes);
   wireMine(E);
@@ -2656,6 +2677,8 @@ function setMode(mode, user) {
   if (user) store('iva_mode', mode);
   E.mode = mode;
   $$('.toggle button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  const vfb = $('#vfBtn'); if (vfb) vfb.hidden = mode !== 'watch';
+  if (mode !== 'watch') vfull(false);
   const media = $('#media'), lb = $('#listenBox');
   if (mode === 'watch') {
     lb.innerHTML = '';
@@ -2723,13 +2746,14 @@ document.addEventListener('click', e => {
   if (!a) return;
   try { if (!aud.src || isSilent()) aud.src = SILENT; const pr = aud.play(); if (pr) pr.catch(() => {}); } catch (err) {}
 }, true);
+const VFBAR = NEED_VFULL ? '<div class="vfbar"><button type="button">Exit full screen</button></div>' : '';
 async function startVideo(at, autoplay) {
   const E = EPV; const media = $('#media'); if (!E || !media) return;
   const yt = ytId(E.video), vm = vimeoId(E.video), od = odyseeEmbed(E.video);
   if (VP) { seekVideo(at); return; }
   if (yt) {
     VP = { type: 'pending' };
-    media.innerHTML = '<div class="frame"><div class="ytp" id="ytp"></div></div>';
+    media.innerHTML = VFBAR + '<div class="frame"><div class="ytp" id="ytp"></div></div>';
     await ytApi();
     if (!EPV || EPV !== E || !VP || VP.type !== 'pending') return;
     VP = { type: 'yt' };
@@ -2740,7 +2764,7 @@ async function startVideo(at, autoplay) {
       } });
   } else if (vm) {
     VP = { type: 'pending' };
-    media.innerHTML = `<div class="frame"><iframe id="vmp" src="https://player.vimeo.com/video/${vm.id}?${vm.h ? 'h=' + vm.h + '&' : ''}playsinline=1&muted=0&title=0&byline=0&portrait=0&pip=1${autoplay ? '&autoplay=1' : ''}#t=${Math.floor(at || 0)}s" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+    media.innerHTML = VFBAR + `<div class="frame"><iframe id="vmp" src="https://player.vimeo.com/video/${vm.id}?${vm.h ? 'h=' + vm.h + '&' : ''}playsinline=1&muted=0&title=0&byline=0&portrait=0&pip=1${autoplay ? '&autoplay=1' : ''}#t=${Math.floor(at || 0)}s" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
     try {
       await loadScript('https://player.vimeo.com/api/player.js');
       if (!EPV || EPV !== E || !VP || VP.type !== 'pending') return;
@@ -2752,7 +2776,7 @@ async function startVideo(at, autoplay) {
       if (at) VP.player.setCurrentTime(at).catch(() => {});
     } catch (e) { VP = { type: 'iframe' }; }
   } else if (od) {
-    media.innerHTML = `<div class="frame"><iframe src="${esc(od)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`;
+    media.innerHTML = VFBAR + `<div class="frame"><iframe src="${esc(od)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`;
     VP = { type: 'iframe' };
   }
 }
