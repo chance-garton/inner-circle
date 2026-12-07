@@ -728,21 +728,23 @@ html.member [data-song].on .spp{box-shadow:0 0 0 4px rgba(216,170,60,0.3)}
 .bk-msg{padding:22px 4px;text-align:center;color:var(--muted);font-size:14.5px}
 
 /* Reels (build 2026-12-06a, Chance): the channel's YouTube Shorts. A Home row, a grid (#/reels) and a full-screen
-   feed (#/reels/<id>) where a swipe up brings the next one. Every reel has a button to its full episode. */
-.reelrow .rtile{width:min(34vw,140px)}
-.rtile{position:relative;flex:none;display:block;scroll-snap-align:start;border-radius:12px;overflow:hidden;background:var(--card2);aspect-ratio:9/16;color:#fff}
-.rtile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.rtile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,21,0) 45%,rgba(7,11,21,.9) 100%)}
-.rtile .rt{position:absolute;left:8px;right:8px;bottom:8px;z-index:1;font-size:12.5px;font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-.rtile .rp{position:absolute;top:8px;right:8px;z-index:1;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(10,15,28,.6);color:#fff}
-.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 -10px}
-@media (min-width:600px){.rgrid{grid-template-columns:repeat(4,1fr);gap:10px;margin:0}}
-@media (min-width:900px){.rgrid{grid-template-columns:repeat(5,1fr)}}
-.rgrid .rtile{border-radius:10px}
-.rgrid .rtile .rt{font-size:12px}
-.rhead{display:flex;gap:10px;align-items:center;margin:4px 0 14px}
-.rhead .btn{min-height:40px;flex:1;white-space:nowrap;justify-content:center;padding-left:12px;padding-right:12px}
-.rfeed{position:fixed;inset:0;z-index:36;background:#000;color:#fff;overscroll-behavior:contain;visibility:hidden;pointer-events:none}
+   feed (#/reels/<id>) where a swipe up brings the next one. Every reel has a button to its full episode.
+   Redesigned in build 2026-12-07e (Chance): a reel is a clean tall picture with its length in the corner and its
+   title underneath in two even lines, like an episode tile; the feed's picture is a column (--cw) that the title,
+   the button and the progress line all line up with, also on a wide screen. */
+.reelrow .rtile{width:min(38vw,156px)}
+.rtile{position:relative;flex:none;display:flex;flex-direction:column;min-width:0;scroll-snap-align:start;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.rtile .rpic{position:relative;display:block;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:var(--card2);border:1px solid var(--line)}
+.rtile .rpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rtile .rd{position:absolute;left:7px;bottom:7px;padding:4px 7px;border-radius:6px;background:rgba(10,15,28,.78);color:#fff;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.rtile .rt{font-weight:700;font-size:14px;line-height:1.3;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}
+@media (min-width:560px){.rgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}}
+@media (min-width:720px){.rgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rlede{margin:0 0 16px;color:var(--muted);font-size:15.5px;line-height:1.5}
+.rhead{display:flex;gap:10px;align-items:center;margin:0 0 20px;padding:0 0 20px;border-bottom:1px solid var(--line)}
+.rhead .btn{min-height:46px;flex:1;white-space:nowrap;justify-content:center;padding-left:12px;padding-right:12px}
+.rfeed{--pad:0px;--rad:0px;--cw:min(100vw,calc(100dvh * 9 / 16));position:fixed;inset:0;z-index:36;background:#000;color:#fff;overscroll-behavior:contain;visibility:hidden;pointer-events:none}
 html.reelon .rfeed{visibility:visible;pointer-events:auto}
 .rfeed .rbody{display:contents}
 html.reelon{overflow:hidden}
@@ -753,30 +755,46 @@ html.reelon{overflow:hidden}
 .rfeed .rtrack{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;z-index:2}
 .rfeed .rtrack::-webkit-scrollbar{display:none}
 .rslide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
-.rslide .rbg{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);height:100%;width:min(100%,calc(100dvh * 9 / 16));object-fit:cover;transition:opacity .25s}
+.rslide .rbg{position:absolute;top:var(--pad);left:50%;transform:translateX(-50%);height:calc(100% - var(--pad) * 2);width:var(--cw);object-fit:cover;border-radius:var(--rad);transition:opacity .25s}
 .rslide.live .rbg{opacity:0}
 .rslide .rhit{position:absolute;inset:0;z-index:1}
-.rslide .rinfo{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:60px 16px calc(var(--sb) + 18px);background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.72) 55%);pointer-events:none}
+.rslide .rinfo{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--pad);z-index:2;width:var(--cw);box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:90px 16px calc(var(--sb) + 20px);border-radius:0 0 var(--rad) var(--rad);background:linear-gradient(180deg,rgba(5,8,15,0) 0%,rgba(5,8,15,.62) 42%,rgba(5,8,15,.9) 100%);pointer-events:none}
 .rslide .rinfo > *{pointer-events:auto}
-.rslide .rinfo .rti{font-size:17px;font-weight:800;line-height:1.3;margin:0 64px 4px 0;text-shadow:0 1px 8px rgba(0,0,0,.7)}
-.rslide .rinfo .rfrom{font-size:13px;color:#D5DCE8;margin:0 64px 12px 0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rslide .rinfo .rgo{display:flex;width:100%;max-width:420px;box-sizing:border-box;justify-content:center;gap:8px;min-height:48px;font-size:15.5px}
-.rslide .rside{position:absolute;right:10px;bottom:calc(var(--sb) + 132px);z-index:3;display:flex;flex-direction:column;gap:14px}
-.rslide .rside button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(20,26,40,.55);border:1px solid rgba(255,255,255,.18);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.rfeed .rplay{position:absolute;inset:0;z-index:1;display:flex;justify-content:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.rslide .rinfo .rti{font-size:17.5px;font-weight:700;line-height:1.3;margin:0 60px 0 0;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.rslide .rinfo .rfrom{display:flex;flex-direction:column;gap:4px;margin:0 60px 2px 0}
+.rslide .rinfo .rfrom b{font-size:12px;font-weight:800;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.rslide .rinfo .rfrom span{font-size:14px;color:#D5DCE8;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rslide .rinfo .rgo{display:flex;width:100%;box-sizing:border-box;justify-content:center;gap:8px;min-height:50px;font-size:15.5px}
+.rslide .rinfo .rgo.line{background:rgba(10,15,28,.35)}
+.rslide .rside{position:absolute;right:calc(50% - var(--cw) / 2 + 10px);bottom:calc(var(--pad) + var(--sb) + 92px);z-index:3;display:flex;flex-direction:column;gap:12px}
+.rslide .rside button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(16,22,36,.55);border:1px solid rgba(255,255,255,.18);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.rfeed .rplay{position:absolute;inset:0;z-index:1;display:flex;justify-content:center;align-items:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .rfeed.ready .rplay{opacity:1}
-.rfeed .rplay > div,.rfeed .rplay iframe{width:min(100%,calc(100dvh * 9 / 16));height:100%;border:0}
-.rfeed .rtop{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 8px) 10px 24px;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none}
+.rfeed .rplay > div,.rfeed .rplay iframe{width:var(--cw);height:calc(100% - var(--pad) * 2);border:0;border-radius:var(--rad);overflow:hidden}
+.rfeed .rtop{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 8px) 10px 28px;background:linear-gradient(180deg,rgba(5,8,15,.6),rgba(5,8,15,0));pointer-events:none}
 .rfeed .rtop > *{pointer-events:auto}
 .rfeed .rtop .iconbtn{color:#fff}
-.rfeed .rtop .rlbl{font-family:var(--brand);font-size:20px;letter-spacing:.12em;text-transform:uppercase}
+.rfeed .rtop .iconbtn.glass{width:42px;height:42px;border-radius:50%;background:rgba(16,22,36,.55);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.rfeed .rtop .rlbl{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .rfeed .rtop .sp{flex:1}
-.rfeed .rsnd{position:absolute;left:50%;top:calc(var(--st) + 64px);transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(20,26,40,.75);border:1px solid rgba(255,255,255,.2);font-weight:800;font-size:14px;color:#fff}
+.rfeed .rsnd{position:absolute;left:50%;top:calc(var(--st) + 70px);transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(16,22,36,.82);border:1px solid rgba(255,255,255,.22);font-weight:800;font-size:14px;color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .rfeed.muted .rsnd{display:inline-flex}
-.rfeed .rpaused{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:76px;height:76px;border-radius:50%;display:none;place-items:center;background:rgba(0,0,0,.45);color:#fff;pointer-events:none}
+.rfeed .rpaused{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:76px;height:76px;border-radius:50%;display:none;place-items:center;background:rgba(5,8,15,.5);color:#fff;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .rfeed.paused .rpaused{display:grid}
-.rfeed .rhint{position:absolute;left:50%;top:42%;transform:translateX(-50%);z-index:3;padding:7px 14px;border-radius:999px;background:rgba(20,26,40,.7);font-size:13px;font-weight:700;pointer-events:none;animation:rhint 3.2s ease forwards}
+.rfeed .rhint{position:absolute;left:50%;top:42%;transform:translateX(-50%);z-index:3;padding:9px 16px;border-radius:999px;background:rgba(16,22,36,.82);border:1px solid rgba(255,255,255,.16);font-size:13.5px;font-weight:700;pointer-events:none;animation:rhint 3.2s ease forwards}
 @keyframes rhint{0%,70%{opacity:1}100%{opacity:0}}
+/* how far through the reel: a thin line along the bottom of the picture */
+.rfeed .rprog{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--pad);z-index:5;width:calc(var(--cw) - var(--rad) * 2);height:3px;background:rgba(255,255,255,.16);opacity:0;transition:opacity .2s;pointer-events:none;overflow:hidden}
+.rfeed .rprog i{display:block;height:100%;width:0;background:var(--accent)}
+.rfeed.ready .rprog{opacity:1}
+@media (min-width:701px) and (min-height:520px) and (pointer:fine){
+  .rfeed{--pad:24px;--rad:18px;--cw:min(100vw - 240px,calc((100dvh - 48px) * 9 / 16));background:#05080F}
+  .rfeed .rtop{padding:18px 22px;background:none}
+  .rslide .rinfo .rti,.rslide .rinfo .rfrom{margin-right:0}
+  .rslide .rinfo{padding:110px 20px 26px}
+  .rslide .rside{right:auto;left:calc(50% + var(--cw) / 2 + 16px);bottom:calc(var(--pad) + 4px)}
+  .rfeed .rprog{bottom:calc(var(--pad) + 1px)}
+}
 .menu .mt.art.reels{border-color:rgba(143,181,240,.3)}
 </style>
 </head>
@@ -808,7 +826,7 @@ html.reelon{overflow:hidden}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-12-07d';
+const VERSION = '2026-12-07e';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -1409,7 +1427,9 @@ document.addEventListener('load', e => { const t = e.target; if (t && t.tagName 
 document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.rid && !t.dataset.fixed) { t.dataset.fixed = '1'; t.src = 'https://i.ytimg.com/vi/' + t.dataset.rid + '/hqdefault.jpg'; } }, true);
 function reelImg(r, cls) { return `<img${cls ? ` class="${cls}"` : ''} loading="lazy" decoding="async" data-rid="${esc(r.id)}" src="${esc(reelThumb(r.id))}" alt="">`; }
 function reelEp(r) { if (!r || !r.episode || !S.lib) return null; return pick(S.lib.bySlug['e:' + r.episode]) || null; }
-function reelTile(r) { return `<a class="rtile" href="#/reels/${esc(r.id)}" aria-label="${esc(r.title)}">${reelImg(r)}<span class="rp">${I.play(13)}</span><span class="rt">${esc(r.title)}</span></a>`; }
+function reelLen(s) { s = Math.round(+s || 0); return s > 0 ? Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2) : ''; }
+// one reel: the tall picture with its length in the corner, the title underneath (build 2026-12-07e)
+function reelTile(r) { const d = reelLen(r.seconds); return `<a class="rtile" href="#/reels/${esc(r.id)}"><span class="rpic">${reelImg(r)}${d ? `<span class="rd">${d}</span>` : ''}</span><span class="rt">${esc(r.title)}</span></a>`; }
 function reelsRow() {
   if (!REELS.length) return '';
   if (!reelsRow.pre) { reelsRow.pre = 1; setTimeout(reelPlayer, 1500); } // the player waits ready, so a tap starts it at once with sound
@@ -1430,7 +1450,7 @@ function openReels() {
   <div class="wrap">
     <div class="eyebrow" style="margin-top:8px">${I.reels(13)} Short clips from the show</div>
     <h1 class="title">Reels</h1>
-    <p class="muted" style="margin:0 0 12px">Tap any reel to watch, swipe up for the next one, and jump into the full episode whenever one grabs you.</p>
+    <p class="rlede">Tap any reel to watch, swipe up for the next one, and jump into the full episode whenever one grabs you.</p>
     ${REELS.length ? `<div class="rhead"><a class="btn" href="#/reels/${esc(REELS[0].id)}">${I.play(18)} Watch newest</a><button type="button" class="btn line" data-rshuffle>${I.shuffle(18)} Shuffle</button></div><div class="rgrid">${REELS.map(reelTile).join('')}</div>` : `<div class="empty">The reels could not load. Check your connection.</div>`}
   </div>`;
   bindBack();
@@ -1469,7 +1489,7 @@ function reelSlide(r, i) {
     : `<a class="btn line rgo" href="#/search" data-rgo>${I.search(18)} Explore full episodes</a>`;
   return `<section class="rslide" data-i="${i}">${reelImg(r, 'rbg')}<div class="rhit" data-rtap></div>
     <div class="rside"><button type="button" data-rsound aria-label="Sound">${I.sound(22)}</button><button type="button" data-rshare aria-label="Share">${I.share(22)}</button></div>
-    <div class="rinfo"><div class="rti">${esc(r.title)}</div>${ep ? `<div class="rfrom">From: ${esc(ep.title)}</div>` : ''}${go}</div></section>`;
+    <div class="rinfo"><div class="rti">${esc(r.title)}</div>${ep ? `<div class="rfrom"><b>From the episode</b><span>${esc(ep.title)}</span></div>` : ''}${go}</div></section>`;
 }
 function openReelFeed(id) {
   if (!REELS.length) { toast('The reels could not load. Check your connection.'); return; }
@@ -1483,9 +1503,10 @@ function openReelFeed(id) {
   RF = { i, player: null, ready: false, muted: false, list, tries: 0 }; // with sound from the start (Chance, 2026-12-07)
   f.className = 'rfeed';
   f.querySelector('.rbody').innerHTML = `<div class="rtrack">${list.map(reelSlide).join('')}</div>
-    <div class="rtop"><button class="iconbtn" data-rback aria-label="Back">${I.back(24)}</button><span class="rlbl">Reels</span><span class="sp"></span><button class="iconbtn" data-rshuffle aria-label="Shuffle">${I.shuffle(22)}</button><button class="iconbtn" data-rgrid aria-label="All reels">${I.grid(22)}</button></div>
+    <div class="rtop"><button class="iconbtn" data-rback aria-label="Back">${I.back(24)}</button><span class="rlbl">Reels</span><span class="sp"></span><button class="iconbtn glass" data-rshuffle aria-label="Shuffle">${I.shuffle(20)}</button><button class="iconbtn glass" data-rgrid aria-label="All reels">${I.grid(20)}</button></div>
     <button type="button" class="rsnd" data-rsound>${I.mute(18)} Tap for sound</button>
     <div class="rpaused">${I.play(34)}</div>
+    <div class="rprog" aria-hidden="true"><i></i></div>
     ${load('iva_reelhint') ? '' : '<div class="rhint">Swipe up for the next reel</div>'}`;
   store('iva_reelhint', 1);
   document.documentElement.classList.add('reelon');
@@ -1499,6 +1520,13 @@ function openReelFeed(id) {
     clearTimeout(st);
     st = setTimeout(() => { if (!RF) return; const k = Math.round(tr.scrollTop / Math.max(1, tr.clientHeight)); if (k !== RF.i) { RF.i = k; playReel(k); } else { f.classList.add('ready'); if (RF.hush) { RF.hush = false; try { RF.player.playVideo(); } catch (e) {} } } }, 140);
   }, { passive: true });
+  // the thin line along the bottom of the picture: how far through the reel
+  const bar = f.querySelector('.rprog i');
+  RF.pt = setInterval(() => {
+    if (!RF || !RF.ready || !bar) return;
+    let d = 0, c = 0; try { d = RF.player.getDuration() || 0; c = RF.player.getCurrentTime() || 0; } catch (e) {}
+    bar.style.width = (d > 0 ? Math.max(0, Math.min(100, c / d * 100)) : 0) + '%';
+  }, 200);
   startReelPlayer();
 }
 function startReelPlayer() {
@@ -1544,7 +1572,7 @@ function playReel(i) {
 }
 function closeReelFeed() {
   if (!RF) return;
-  clearTimeout(RF.st); clearTimeout(RF.nt);
+  clearTimeout(RF.st); clearTimeout(RF.nt); clearInterval(RF.pt);
   try { RP.player && RP.ready && RP.player.stopVideo(); } catch (e) {} // the player stays, ready for the next tap
   RF = null;
   const f = $('#rfeed'); f.querySelector('.rbody').innerHTML = ''; f.className = 'rfeed';
