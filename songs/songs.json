@@ -1,5 +1,5 @@
 {
-  "about": "Original songs made for InnerVerse episodes. The app orders songs by their episode's release date, newest first, and keeps one episode's songs in the order listed here (track order); keep this file in the same order so it reads the way the app shows it. id names the song (and its files and share page, songs/<id>/); episode is the episode's FREE slug (the /episodes/<slug> address); art is the square cover's address on images.innerversepodcast.com (copied there first), a square image in this folder, or empty to fall back to the episode's thumbnail. After any change here, run: python3 songs/build.py Two optional fields: featured (true on the one song shown at the top of the Music page on the website and in the app; keep it on one song at a time) and lyrics (a list of lines, each {t: the second it starts, l: the words as Chance wrote them, p: 1 when it starts a new verse, e: the second the singing stops, only before a long instrumental}); a song with lyrics shows them while it plays, the current line lit. slug is the song's address (the share page songs/<slug>/ and the website's /music?song=<slug>): the title alone, lowercase with hyphens, no episode or guest name (Chance, 2026-11-29); it must be unique. id stays as it is for good (it keys hearts, the mp3 file and the lock screen cover at songs/<id>/cover.jpg), and an old songs/<id>/ address forwards to the slug page.",
+  "about": "Original songs made for InnerVerse episodes. The app orders songs by their episode's release date, newest first, and keeps one episode's songs in the order listed here (track order); keep this file in the same order so it reads the way the app shows it. id names the song (and its files and share page, songs/<id>/); episode is the episode's FREE slug (the /episodes/<slug> address); art is the square cover's address on images.innerversepodcast.com (copied there first), a square image in this folder, or empty to fall back to the episode's thumbnail. After any change here, run: python3 songs/build.py Two optional fields: featured (true on the one song shown at the top of the Music page on the website and in the app; keep it on one song at a time) and lyrics (a list of lines, each {t: the second it starts, l: the words as Chance wrote them, p: 1 when it starts a new verse, e: the second the singing stops, only before a long instrumental}); a song with lyrics shows them while it plays, the current line lit. slug is the song's address (the share page songs/<slug>/ and the website's /music?song=<slug>): the title alone, lowercase with hyphens, no episode or guest name (Chance, 2026-11-29); it must be unique. id stays as it is for good (it keys hearts, the mp3 file and the lock screen cover at songs/<id>/cover.jpg), and an old songs/<id>/ address forwards to the slug page. featured may also be a number: two or more featured songs take turns a day at a time (Central time) in that order, the first on featuredStart (2026-12-07: Saturnalia Crossing, then Electric Oceans). href (optional) is the song's episode page when it is not /episodes/<episode>, such as a members-only /plus page.",
   "songs": [
     {
       "id": "what-is-biofield-tuning-biofield-fluency",
@@ -651,6 +651,205 @@
       "added": "2026-10-26"
     },
     {
+      "id": "inner-circle-13-icer",
+      "slug": "icer",
+      "episode": "inner-circle-13",
+      "episodeTitle": "Neptune Enters Aries: Waking From The Dream of Perfection",
+      "title": "ICER",
+      "file": "inner-circle-13-icer.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming/inner-circle-logo/orig.png",
+      "seconds": 320,
+      "added": "2026-01-27",
+      "href": "/plus/inner-circle-13"
+    },
+    {
+      "id": "inner-circle-12-saturnalia-crossing",
+      "slug": "saturnalia-crossing",
+      "episode": "inner-circle-12",
+      "episodeTitle": "How the Old Gods Became Santa",
+      "title": "Saturnalia Crossing",
+      "file": "inner-circle-12-saturnalia-crossing.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-12/inner-circle-12-square/orig.jpg",
+      "seconds": 74,
+      "added": "2025-12-23",
+      "href": "/plus/inner-circle-12",
+      "featured": 1,
+      "lyrics": [
+        {"t": 0.0, "l": "He lives at the north pole"},
+        {"t": 2.0, "l": "with all the elves and sprites"},
+        {"t": 5.2, "l": "He's checking his big list,"},
+        {"t": 7.72, "l": "are you in his book of life?"},
+        {"t": 9.88, "l": "You'd better watch out,"},
+        {"t": 11.08, "l": "and you better not cry"},
+        {"t": 12.26, "l": "cuz he's coming back,"},
+        {"t": 13.46, "l": "the old god of time"},
+        {"t": 15.68, "l": "He comes around once a year", "p": 1},
+        {"t": 19.78, "l": "He used to judge your soul"},
+        {"t": 22.16, "l": "The wild hunter we used to fear"},
+        {"t": 24.22, "l": "but now he just leaves coal"},
+        {"t": 28.6, "l": "He's a jolly old winter goat", "p": 1},
+        {"t": 30.74, "l": "there's a twinkle in his eye"},
+        {"t": 33.32, "l": "Same old job, new red coat"},
+        {"t": 36.2, "l": "he's bringing a surprise"},
+        {"t": 38.42, "l": "at Christmas time he dies"},
+        {"t": 40.74, "l": "as the sun can barely rise"},
+        {"t": 43.22, "l": "but then he's born again"},
+        {"t": 45.2, "l": "and the new year can begin"},
+        {"t": 50.4, "l": "He comes around once a year", "p": 1},
+        {"t": 53.06, "l": "He used to judge your soul"},
+        {"t": 54.94, "l": "The all father we used to fear"},
+        {"t": 57.9, "l": "but now he just leaves coal."},
+        {"t": 60.42, "l": "He comes around once a year", "p": 1},
+        {"t": 62.7, "l": "He used to judge your soul"},
+        {"t": 64.5, "l": "The all father we used to fear"},
+        {"t": 67.4, "l": "but now he just leaves coal.", "e": 72.0}
+      ]
+    },
+    {
+      "id": "inner-circle-12-the-mythic-office",
+      "slug": "the-mythic-office",
+      "episode": "inner-circle-12",
+      "episodeTitle": "How the Old Gods Became Santa",
+      "title": "The Mythic Office",
+      "file": "inner-circle-12-the-mythic-office.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-12/inner-circle-12-square/orig.jpg",
+      "seconds": 182,
+      "added": "2025-12-23",
+      "href": "/plus/inner-circle-12"
+    },
+    {
+      "id": "inner-circle-11-cosmic-yuletide",
+      "slug": "cosmic-yuletide",
+      "episode": "inner-circle-11",
+      "episodeTitle": "Plants, Patterns & Philosophy w/ Kyle Denton",
+      "title": "Cosmic Yuletide",
+      "file": "inner-circle-11-cosmic-yuletide.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-11/inner-circle-11-square/orig.jpg",
+      "seconds": 90,
+      "added": "2025-12-08",
+      "href": "/plus/inner-circle-11"
+    },
+    {
+      "id": "inner-circle-11-winter-house",
+      "slug": "winter-house",
+      "episode": "inner-circle-11",
+      "episodeTitle": "Plants, Patterns & Philosophy w/ Kyle Denton",
+      "title": "Winter House",
+      "file": "inner-circle-11-winter-house.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-11/inner-circle-11-square/orig.jpg",
+      "seconds": 234,
+      "added": "2025-12-08",
+      "href": "/plus/inner-circle-11"
+    },
+    {
+      "id": "inner-circle-10-the-third-age-breaks",
+      "slug": "the-third-age-breaks",
+      "episode": "inner-circle-10",
+      "episodeTitle": "Radiocarbon Doubting: Circular Reasoning & Chronological Flaws",
+      "title": "The Third Age Breaks",
+      "file": "inner-circle-10-the-third-age-breaks.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-10/inner-circle-10-square/orig.jpg",
+      "seconds": 247,
+      "added": "2025-11-18",
+      "href": "/plus/inner-circle-10"
+    },
+    {
+      "id": "inner-circle-9-herbal-alchemy",
+      "slug": "herbal-alchemy",
+      "episode": "inner-circle-9",
+      "episodeTitle": "The Alchemy of Wound Healing: Dragon's Blood, Yarrow & Palo Santo",
+      "title": "Herbal Alchemy",
+      "file": "inner-circle-9-herbal-alchemy.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-9/inner-circle-9-square/orig.png",
+      "seconds": 285,
+      "added": "2025-11-03",
+      "href": "/plus/inner-circle-9"
+    },
+    {
+      "id": "inner-circle-7-rules-of-improv",
+      "slug": "rules-of-improv",
+      "episode": "inner-circle-7",
+      "episodeTitle": "Rules of Improv ft. Jennifer (and Gracie) Garton",
+      "title": "Rules of Improv",
+      "file": "inner-circle-7-rules-of-improv.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-7/inner-circle-7-square/orig.jpg",
+      "seconds": 216,
+      "added": "2025-09-15",
+      "href": "/plus/inner-circle-7"
+    },
+    {
+      "id": "inner-circle-6-shadow-archive",
+      "slug": "shadow-archive",
+      "episode": "inner-circle-6",
+      "episodeTitle": "The Chronological Mirage of Antiquity & Biblical Literalism",
+      "title": "Shadow Archive",
+      "file": "inner-circle-6-shadow-archive.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-6/inner-circle-6-square/orig.jpg",
+      "seconds": 363,
+      "added": "2025-08-25",
+      "href": "/plus/inner-circle-6"
+    },
+    {
+      "id": "inner-circle-4-speaking-green",
+      "slug": "speaking-green",
+      "episode": "inner-circle-4",
+      "episodeTitle": "Speakin' Green with Kyle Denton",
+      "title": "Speaking Green",
+      "file": "inner-circle-4-speaking-green.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-4/inner-circle-4-square/orig.jpg",
+      "seconds": 192,
+      "added": "2025-07-01",
+      "href": "/plus/inner-circle-4"
+    },
+    {
+      "id": "inner-circle-4-green-speak",
+      "slug": "green-speak",
+      "episode": "inner-circle-4",
+      "episodeTitle": "Speakin' Green with Kyle Denton",
+      "title": "Green Speak",
+      "file": "inner-circle-4-green-speak.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-4/inner-circle-4-square/orig.jpg",
+      "seconds": 181,
+      "added": "2025-07-01",
+      "href": "/plus/inner-circle-4"
+    },
+    {
+      "id": "inner-circle-2-third-eye",
+      "slug": "third-eye",
+      "episode": "inner-circle-2",
+      "episodeTitle": "Hexagram 3 (Difficulty in the Beginning), The Third Eye, and Ashwagandha",
+      "title": "Third Eye",
+      "file": "inner-circle-2-third-eye.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-2/inner-circle-2-square/orig.png",
+      "seconds": 236,
+      "added": "2025-06-16",
+      "href": "/plus/inner-circle-2"
+    },
+    {
+      "id": "inner-circle-2-ashwagandha",
+      "slug": "ashwagandha",
+      "episode": "inner-circle-2",
+      "episodeTitle": "Hexagram 3 (Difficulty in the Beginning), The Third Eye, and Ashwagandha",
+      "title": "Ashwagandha",
+      "file": "inner-circle-2-ashwagandha.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-2/inner-circle-2-square/orig.png",
+      "seconds": 169,
+      "added": "2025-06-16",
+      "href": "/plus/inner-circle-2"
+    },
+    {
+      "id": "inner-circle-1-chiron",
+      "slug": "chiron",
+      "episode": "inner-circle-1",
+      "episodeTitle": "AI Creativity, Chiron in Astrology, and Calendula",
+      "title": "Chiron",
+      "file": "inner-circle-1-chiron.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-1/inner-circle-1-square/orig.png",
+      "seconds": 240,
+      "added": "2025-06-10",
+      "href": "/plus/inner-circle-1"
+    },
+    {
       "id": "doctor-craig-koniver-electric-oceans",
       "slug": "electric-oceans",
       "episode": "doctor-craig-koniver",
@@ -660,7 +859,7 @@
       "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-doctor-craig-koniver/electric-oceans-song-cover/orig.jpg",
       "seconds": 190,
       "added": "2026-11-29",
-      "featured": true,
+      "featured": 2,
       "lyrics": [
         {"t": 15.58, "l": "When did we get …"},
         {"t": 18.9, "l": "So dissonant"},
@@ -705,5 +904,6 @@
         {"t": 154.91, "l": "oceans.", "e": 156.0}
       ]
     }
-  ]
+  ],
+  "featuredStart": "2026-12-07"
 }
