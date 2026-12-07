@@ -725,6 +725,53 @@ html.member [data-song].on .spp{box-shadow:0 0 0 4px rgba(216,170,60,0.3)}
 .homemark{margin-left:-6px}
 .homemark img{width:30px;height:30px;display:block}
 .bk-msg{padding:22px 4px;text-align:center;color:var(--muted);font-size:14.5px}
+
+/* Reels (build 2026-12-06a, Chance): the channel's YouTube Shorts. A Home row, a grid (#/reels) and a full-screen
+   feed (#/reels/<id>) where a swipe up brings the next one. Every reel has a button to its full episode. */
+.reelrow .rtile{width:min(34vw,140px)}
+.rtile{position:relative;flex:none;display:block;scroll-snap-align:start;border-radius:12px;overflow:hidden;background:var(--card2);aspect-ratio:9/16;color:#fff}
+.rtile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rtile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,21,0) 45%,rgba(7,11,21,.9) 100%)}
+.rtile .rt{position:absolute;left:8px;right:8px;bottom:8px;z-index:1;font-size:12.5px;font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.rtile .rp{position:absolute;top:8px;right:8px;z-index:1;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(10,15,28,.6);color:#fff}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 -10px}
+@media (min-width:600px){.rgrid{grid-template-columns:repeat(4,1fr);gap:10px;margin:0}}
+@media (min-width:900px){.rgrid{grid-template-columns:repeat(5,1fr)}}
+.rgrid .rtile{border-radius:10px}
+.rgrid .rtile .rt{font-size:12px}
+.rhead{display:flex;gap:10px;align-items:center;margin:4px 0 14px}
+.rhead .btn{min-height:40px}
+.rfeed{position:fixed;inset:0;z-index:36;background:#000;color:#fff;display:none;overscroll-behavior:contain}
+html.reelon .rfeed{display:block}
+html.reelon{overflow:hidden}
+.rfeed .rtrack{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;z-index:2}
+.rfeed .rtrack::-webkit-scrollbar{display:none}
+.rslide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+.rslide .rbg{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);height:100%;width:min(100%,calc(100dvh * 9 / 16));object-fit:cover;transition:opacity .25s}
+.rslide.live .rbg{opacity:0}
+.rslide .rhit{position:absolute;inset:0;z-index:1}
+.rslide .rinfo{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:60px 16px calc(var(--sb) + 18px);background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.72) 55%);pointer-events:none}
+.rslide .rinfo > *{pointer-events:auto}
+.rslide .rinfo .rti{font-size:17px;font-weight:800;line-height:1.3;margin:0 64px 4px 0;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.rslide .rinfo .rfrom{font-size:13px;color:#D5DCE8;margin:0 64px 12px 0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rslide .rinfo .rgo{display:flex;width:100%;max-width:420px;box-sizing:border-box;justify-content:center;gap:8px;min-height:48px;font-size:15.5px}
+.rslide .rside{position:absolute;right:10px;bottom:calc(var(--sb) + 132px);z-index:3;display:flex;flex-direction:column;gap:14px}
+.rslide .rside button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(20,26,40,.55);border:1px solid rgba(255,255,255,.18);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.rfeed .rplay{position:absolute;inset:0;z-index:1;display:flex;justify-content:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.rfeed.ready .rplay{opacity:1}
+.rfeed .rplay > div,.rfeed .rplay iframe{width:min(100%,calc(100dvh * 9 / 16));height:100%;border:0}
+.rfeed .rtop{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;gap:6px;padding:calc(var(--st) + 8px) 10px 24px;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none}
+.rfeed .rtop > *{pointer-events:auto}
+.rfeed .rtop .iconbtn{color:#fff}
+.rfeed .rtop .rlbl{font-family:var(--brand);font-size:20px;letter-spacing:.12em;text-transform:uppercase}
+.rfeed .rtop .sp{flex:1}
+.rfeed .rsnd{position:absolute;left:50%;top:calc(var(--st) + 64px);transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(20,26,40,.75);border:1px solid rgba(255,255,255,.2);font-weight:800;font-size:14px;color:#fff}
+.rfeed.muted .rsnd{display:inline-flex}
+.rfeed .rpaused{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:76px;height:76px;border-radius:50%;display:none;place-items:center;background:rgba(0,0,0,.45);color:#fff;pointer-events:none}
+.rfeed.paused .rpaused{display:grid}
+.rfeed .rhint{position:absolute;left:50%;top:42%;transform:translateX(-50%);z-index:3;padding:7px 14px;border-radius:999px;background:rgba(20,26,40,.7);font-size:13px;font-weight:700;pointer-events:none;animation:rhint 3.2s ease forwards}
+@keyframes rhint{0%,70%{opacity:1}100%{opacity:0}}
+.menu .mt.art.reels{border-color:rgba(143,181,240,.3)}
 </style>
 </head>
 <body>
@@ -736,6 +783,7 @@ html.member [data-song].on .spp{box-shadow:0 0 0 4px rgba(216,170,60,0.3)}
 <section class="view" id="tune" aria-label="Biofield Tuning" hidden></section>
 <section class="view" id="book" aria-label="Book a session" hidden></section>
 <section class="view" id="ep" aria-label="Episode" hidden></section>
+<div class="rfeed" id="rfeed" aria-label="Reels"></div>
 
 <button class="mini" id="mini" aria-label="Open the player">
   <img id="miniArt" alt="">
@@ -754,7 +802,7 @@ html.member [data-song].on .spp{box-shadow:0 0 0 4px rgba(216,170,60,0.3)}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-12-01a';
+const VERSION = '2026-12-06a';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -811,6 +859,10 @@ function toast(msg) {
 }
 const P = (d, s, w) => `<svg viewBox="0 0 24 24" width="${s||22}" height="${s||22}" fill="none" stroke="currentColor" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I = {
+  reels: (s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg>`,
+  grid: (s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>`,
+  sound: (s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>`,
+  mute: (s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>`,
   check: (s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
   fork: (s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v8a3 3 0 0 0 6 0V2"/><path d="M12 13v9"/><path d="M5 6c-1.2 1.6-1.2 4.4 0 6M19 6c1.2 1.6 1.2 4.4 0 6"/></svg>`,
   gift: (s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"/></svg>`,
@@ -994,6 +1046,7 @@ async function loadLibrary() {
     cacheFetch(DATA + 'plus-index.json'),
     cacheFetch(DATA + 'episodes/_corpus.json').catch(() => null),
     loadSongs(),
+    loadReels(),
   ]);
   const lines = {};
   if (corpus && corpus.records) for (const r of corpus.records) { const f = r.fields || {}; if (f.Slug) lines[f.Slug] = f['Topic Line'] || ''; }
@@ -1291,6 +1344,167 @@ function renderSongs() {
   lightLyr(true);
 }
 
+// ------------------------------------------------------------ reels (build 2026-12-06a)
+// The channel's YouTube Shorts, from shorts.json in innerverse-data (scripts/build_shorts.py, every 3 hours, so a
+// new Short shows up on its own). Each carries its full episode's free slug; pick() turns that into the Plus+
+// version for a signed-in member. Plays go through YouTube's own player, so they count on the channel.
+let REELS = load('iva_reels', true) || [];
+async function loadReels() {
+  try { const j = await cacheFetch(DATA + 'shorts.json'); const xs = (j.shorts || []).filter(r => r && r.id); if (xs.length) { REELS = xs; store('iva_reels', xs); } } catch (e) {}
+}
+function reelById(id) { return REELS.find(r => r.id === id) || null; }
+function reelThumb(id) { return 'https://i.ytimg.com/vi/' + id + '/oardefault.jpg'; }
+// a brand-new Short has no tall picture yet (YouTube answers a 120 px stand-in): fall back to the wide one
+function reelImgFix(im) { if (!im || im.dataset.fixed) return; if (im.naturalWidth && im.naturalWidth <= 120) { im.dataset.fixed = '1'; im.src = 'https://i.ytimg.com/vi/' + im.dataset.rid + '/hqdefault.jpg'; } }
+document.addEventListener('load', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.rid) reelImgFix(t); }, true);
+document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.rid && !t.dataset.fixed) { t.dataset.fixed = '1'; t.src = 'https://i.ytimg.com/vi/' + t.dataset.rid + '/hqdefault.jpg'; } }, true);
+function reelImg(r, cls) { return `<img${cls ? ` class="${cls}"` : ''} loading="lazy" decoding="async" data-rid="${esc(r.id)}" src="${esc(reelThumb(r.id))}" alt="">`; }
+function reelEp(r) { if (!r || !r.episode || !S.lib) return null; return pick(S.lib.bySlug['e:' + r.episode]) || null; }
+function reelTile(r) { return `<a class="rtile" href="#/reels/${esc(r.id)}" aria-label="${esc(r.title)}">${reelImg(r)}<span class="rp">${I.play(13)}</span><span class="rt">${esc(r.title)}</span></a>`; }
+function reelsRow() {
+  if (!REELS.length) return '';
+  return `<div class="sec"><div class="sechead"><h2 class="h2">Reels</h2><a href="#/reels">See all</a></div><div class="hscroll reelrow">${REELS.slice(0, 14).map(reelTile).join('')}</div></div>`;
+}
+// the grid of every reel (#/reels), on the episode layer like InnerVerse Music
+function openReels() {
+  const v = $('#ep');
+  v.hidden = false;
+  if (epShown !== 'reels') {
+    const h = leaveVideo();
+    epReq++; destroyVideo(); EPV = null;
+    resumeAfterVideo(h);
+    v.scrollTop = 0;
+    epShown = 'reels';
+  }
+  v.innerHTML = `<header class="hdr"><div class="row"><button class="iconbtn" id="epBack" aria-label="Back">${I.back(24)}</button><span class="eptitle-mini">Reels</span></div></header>
+  <div class="wrap">
+    <div class="eyebrow" style="margin-top:8px">${I.reels(13)} Short clips from the show</div>
+    <h1 class="title">Reels</h1>
+    <p class="muted" style="margin:0 0 12px">Tap any reel to watch, swipe up for the next one, and jump into the full episode whenever one grabs you.</p>
+    ${REELS.length ? `<div class="rhead"><a class="btn" href="#/reels/${esc(REELS[0].id)}">${I.play(18)} Watch from the newest</a></div><div class="rgrid">${REELS.map(reelTile).join('')}</div>` : `<div class="empty">The reels could not load. Check your connection.</div>`}
+  </div>`;
+  bindBack();
+  syncMini();
+}
+// the full-screen feed (#/reels/<id>): one YouTube player that moves from reel to reel, so sound stays on once allowed
+let RF = null; // { i, player, ready, muted, list }
+function reelSlide(r, i) {
+  const ep = reelEp(r), plusGo = ep && ep.kind === 'plus';
+  const go = ep ? `<a class="btn rgo${plusGo ? ' gold' : ''}" href="${epHref(ep)}" data-rgo>${I.play(18)} ${plusGo ? 'Watch the full Plus+ episode' : 'Watch the full episode'}</a>`
+    : r.sessions ? `<a class="btn rgo" href="#/sessions" data-rgo>${I.fork(18)} Book a Biofield Tuning session</a>`
+    : `<a class="btn line rgo" href="#/search" data-rgo>${I.search(18)} Explore full episodes</a>`;
+  return `<section class="rslide" data-i="${i}">${reelImg(r, 'rbg')}<div class="rhit" data-rtap></div>
+    <div class="rside"><button type="button" data-rsound aria-label="Sound">${I.sound(22)}</button><button type="button" data-rshare aria-label="Share">${I.share(22)}</button></div>
+    <div class="rinfo"><div class="rti">${esc(r.title)}</div>${ep ? `<div class="rfrom">From: ${esc(ep.title)}</div>` : ''}${go}</div></section>`;
+}
+function openReelFeed(id) {
+  if (!REELS.length) { toast('The reels could not load. Check your connection.'); return; }
+  let i = Math.max(0, REELS.findIndex(r => r.id === id));
+  const f = $('#rfeed');
+  closeMenu();
+  if (RF && RF.list === REELS) { if (RF.i !== i) { RF.i = i; const s = f.querySelector('.rslide[data-i="' + i + '"]'); if (s) s.scrollIntoView(); playReel(i); } return; }
+  if (aud && !aud.paused) aud.pause(); // one sound at a time
+  RF = { i, player: null, ready: false, muted: false, list: REELS, tries: 0 };
+  f.className = 'rfeed';
+  f.innerHTML = `<div class="rplay"><div id="rytbox"></div></div>
+    <div class="rtrack">${REELS.map(reelSlide).join('')}</div>
+    <div class="rtop"><button class="iconbtn" data-rback aria-label="Back">${I.back(24)}</button><span class="rlbl">Reels</span><span class="sp"></span><button class="iconbtn" data-rgrid aria-label="All reels">${I.grid(22)}</button></div>
+    <button type="button" class="rsnd" data-rsound>${I.mute(18)} Tap for sound</button>
+    <div class="rpaused">${I.play(34)}</div>
+    ${load('iva_reelhint') ? '' : '<div class="rhint">Swipe up for the next reel</div>'}`;
+  store('iva_reelhint', 1);
+  document.documentElement.classList.add('reelon');
+  const tr = f.querySelector('.rtrack');
+  const s0 = tr.querySelector('.rslide[data-i="' + i + '"]'); if (s0) tr.scrollTop = s0.offsetTop;
+  let st = null;
+  tr.addEventListener('scroll', () => {
+    f.classList.remove('ready');
+    clearTimeout(st);
+    st = setTimeout(() => { const k = Math.round(tr.scrollTop / Math.max(1, tr.clientHeight)); if (k !== RF.i) { RF.i = k; playReel(k); } else f.classList.add('ready'); }, 140);
+  }, { passive: true });
+  startReelPlayer();
+}
+function startReelPlayer() {
+  const r = REELS[RF.i]; if (!r) return;
+  ytApi().catch(() => {}).then(() => {
+    if (!RF || RF.player || !window.YT || !YT.Player) return;
+    RF.player = new YT.Player('rytbox', {
+      videoId: r.id,
+      playerVars: { autoplay: 1, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, disablekb: 1, loop: 1, playlist: r.id },
+      events: {
+        onReady: () => { if (!RF) return; RF.ready = true; try { RF.player.playVideo(); } catch (e) {} reelWatchStart(); },
+        onStateChange: ev => reelState(ev.data),
+      },
+    });
+  });
+}
+// if the phone will not start it with sound, start it muted and offer "Tap for sound"
+function reelWatchStart() {
+  clearTimeout(RF.st);
+  RF.st = setTimeout(() => {
+    if (!RF || !RF.player || !RF.ready) return;
+    let state = -1; try { state = RF.player.getPlayerState(); } catch (e) {}
+    if (state !== 1 && state !== 3) { try { RF.player.mute(); RF.player.playVideo(); } catch (e) {} RF.muted = true; reelUI(); }
+  }, 1400);
+}
+function reelState(st) {
+  if (!RF) return;
+  const f = $('#rfeed');
+  if (st === 1) { // playing
+    f.classList.add('ready'); f.classList.remove('paused');
+    $$('#rfeed .rslide').forEach(s => s.classList.toggle('live', +s.dataset.i === RF.i));
+    if (aud && !aud.paused) aud.pause();
+  }
+  if (st === 0) { try { RF.player.seekTo(0, true); RF.player.playVideo(); } catch (e) {} } // a reel loops until you swipe
+  if (st === 2) f.classList.add('paused');
+}
+function reelUI() {
+  const f = $('#rfeed'); if (!f || !RF) return;
+  f.classList.toggle('muted', !!RF.muted);
+  $$('#rfeed [data-rsound].rside, #rfeed .rside [data-rsound]').forEach(b => { b.innerHTML = RF.muted ? I.mute(22) : I.sound(22); b.setAttribute('aria-label', RF.muted ? 'Turn sound on' : 'Mute'); });
+}
+function playReel(i) {
+  const r = REELS[i]; if (!r || !RF) return;
+  $$('#rfeed .rslide').forEach(s => s.classList.remove('live'));
+  $('#rfeed').classList.remove('paused');
+  history.replaceState(null, '', '#/reels/' + r.id); NAV[NAV.length - 1] = location.hash; store('iva_last', location.hash);
+  if (!RF.player || !RF.ready) return;
+  try { RF.player.loadPlaylist([r.id], 0, 0); RF.player.setLoop(true); } catch (e) { try { RF.player.loadVideoById(r.id); } catch (e2) {} }
+  if (!RF.muted) reelWatchStart();
+}
+function closeReelFeed() {
+  if (!RF) return;
+  clearTimeout(RF.st);
+  try { RF.player && RF.player.destroy(); } catch (e) {}
+  RF = null;
+  const f = $('#rfeed'); f.innerHTML = ''; f.className = 'rfeed';
+  document.documentElement.classList.remove('reelon');
+}
+$('#rfeed').addEventListener('click', e => {
+  if (!RF) return;
+  if (e.target.closest('[data-rback]')) { if (NAV.length > 1) history.back(); else { closeReelFeed(); go('#/reels'); } return; }
+  if (e.target.closest('[data-rgrid]')) { closeReelFeed(); go('#/reels'); return; }
+  if (e.target.closest('[data-rsound]')) {
+    if (!RF.player) return;
+    try { if (RF.muted) { RF.player.unMute(); RF.player.setVolume(100); RF.player.playVideo(); } else RF.player.mute(); } catch (err) {}
+    RF.muted = !RF.muted; reelUI(); return;
+  }
+  if (e.target.closest('[data-rshare]')) {
+    const r = REELS[RF.i]; if (!r) return;
+    const u = 'https://youtube.com/shorts/' + r.id;
+    if (navigator.share) navigator.share({ title: r.title, url: u }).catch(() => {});
+    else { try { navigator.clipboard.writeText(u); toast('Link copied'); } catch (err) {} }
+    return;
+  }
+  if (e.target.closest('[data-rgo]')) { closeReelFeed(); return; } // the link itself opens the episode
+  if (e.target.closest('[data-rtap]')) {
+    if (!RF.player || !RF.ready) return;
+    if (RF.muted) { try { RF.player.unMute(); RF.player.setVolume(100); RF.player.playVideo(); } catch (err) {} RF.muted = false; reelUI(); return; }
+    let st = -1; try { st = RF.player.getPlayerState(); } catch (err) {}
+    try { if (st === 1) RF.player.pauseVideo(); else RF.player.playVideo(); } catch (err) {}
+  }
+});
+
 // ------------------------------------------------------------ progress
 let PROG = load('iva_prog', true) || {};
 function saveProg(key, t, d) {
@@ -1394,6 +1608,10 @@ function route() {
   if (homeNow && prevRoute !== null && !homeBefore) reshuffleHomeSongs();
   prevRoute = h;
   if (!/iv_session=/.test(h)) store('iva_last', h);
+  const rm0 = h.match(/^#\/reels\/([\w-]{11})/);
+  if (rm0) { openReelFeed(rm0[1]); return; }
+  closeReelFeed();
+  if (h.indexOf('#/reels') === 0) { openReels(); return; }
   const m = h.match(/^#\/(e|p)\/([^/?#]+)/);
   if (m) {
     $('#ep').hidden = false;
@@ -1441,6 +1659,7 @@ function menuItems() {
 let menuPools = null, menuMixT = null;
 function menuPool(kind) {
   if (kind === 'eps') return library().slice(0, 120).map(x => img(x.thumb, 750));
+  if (kind === 'reels') return REELS.slice(0, 40).map(r => reelThumb(r.id));
   return [...new Set(SONGLIST.map(x => songArtUrl(x, 300)))];
 }
 function pickOne(pool, avoid) {
@@ -1491,7 +1710,7 @@ function startMenuMix() { clearInterval(menuMixT); if (matchMedia('(prefers-redu
 function stopMenuMix() { clearInterval(menuMixT); menuMixT = null; }
 function renderMenu() {
   const n = S.member && S.chatUnread ? (S.chatUnread > 99 ? '99+' : String(S.chatUnread)) : '';
-  const here = !$('#ep').hidden && (location.hash || '').indexOf('#/songs') === 0 ? 'songs' : S.tab;
+  const lh = location.hash || '', here = !$('#ep').hidden && lh.indexOf('#/songs') === 0 ? 'songs' : !$('#ep').hidden && lh.indexOf('#/reels') === 0 ? 'reels' : S.tab;
   const on = k => here === k ? ' on' : '';
   const playing = cur && aud && !aud.paused && !(typeof isSilent === 'function' && isSilent());
   const nowStrip = cur ? `<button class="mnow" data-mnow><img src="${esc(cur.kind === 's' ? cur.thumb : img(cur.thumb, 300))}" alt=""><span class="tx"><span class="k">${playing ? '<span class="eq"><i></i><i></i><i></i></span>Now playing' : 'Paused'}</span><span class="t" style="display:block">${esc(cur.title || '')}</span></span><span class="pp" data-mpp aria-label="${playing ? 'Pause' : 'Play'}">${playing ? I.pause(20) : I.play(20)}</span></button>` : '';
@@ -1502,7 +1721,10 @@ function renderMenu() {
       <div class="mgrid mhome"><button class="mt home${on('home')}" data-go="home"><img class="logo" src="${S.member ? PLUS_LOGO : LOGO}" alt=""><span class="w">Home</span></button>
       <form class="msearch" data-msearch role="search">${I.search(20)}<input id="mq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search" aria-label="Search episodes" value="${esc(keepQ)}"></form></div>
       <button class="mt chat${on('chat')}" data-go="chat"><span class="glow"></span><span class="chead"><span class="ic">${S.member ? I.chat(26) : I.lock(24)}</span><span class="w">Inner Circle Chat</span>${S.member ? `<span class="dot">${n}</span>` : '<span class="lk">Plus+</span>'}</span>${chatPreview()}</button>
-      <button class="mt art${on('search')}" data-go="search">${pic('eps')}<div class="shade"></div><span class="w">Episodes</span></button>
+      <div class="mgrid">
+        <button class="mt art sq${on('search')}" data-go="search">${pic('eps')}<div class="shade"></div><span class="w">Episodes</span></button>
+        <button class="mt art sq reels${on('reels')}" data-go="reels">${pic('reels')}<div class="shade"></div><span class="w">Reels</span></button>
+      </div>
       <div class="mgrid">
         <button class="mt art sq music${on('songs')}" data-go="songs">${pic('songs')}<div class="shade"></div><span class="w">InnerVerse Music</span></button>
         <button class="mt lib${on('lib')}" data-go="lib"><span class="ic">${I.books(26)}</span><span class="w">Library</span><span class="sub">Notes, Likes, &amp; Saved Messages</span></button>
@@ -1524,6 +1746,7 @@ function closeMenu() { stopMenuMix(); try { const q = document.getElementById('m
 function goTab(tab) {
   closeMenu();
   if (tab === 'songs') { go('#/songs'); return; }
+  if (tab === 'reels') { go('#/reels'); return; }
   if (tab === S.tab && $('#ep').hidden) { const v = $('#' + viewId(tab)); v.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   go(TAB_HASH[tab]);
 }
@@ -1803,6 +2026,7 @@ function renderHome() {
       <div class="acts"><button class="btn${S.member ? ' gold' : ''}" data-play="${esc(latest.key)}">${I.play(18)} Listen</button><a class="btn line" href="${epHref(latest)}">Open episode</a></div></div></div>` : ''}
     ${cont.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Continue listening</h2></div><div class="hscroll">${cont.map(tile).join('')}</div></div>` : ''}
     ${(() => { const sv = savedList(); return sv.length ? `<div class="sec"><div class="sechead"><h2 class="h2">My library</h2><a href="#/library">See all</a></div><div class="hscroll">${sv.slice(0, 12).map(tile).join('')}</div></div>` : ''; })()}
+    ${reelsRow()}
     ${promoCard()}
     ${S.member ? '' : `<div class="sec">${plusPitch(true)}</div>`}
     ${songsRow()}
