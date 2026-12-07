@@ -806,7 +806,7 @@ html.reelon{overflow:hidden}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-12-06b';
+const VERSION = '2026-12-07a';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -1426,7 +1426,7 @@ function openReelFeed(id) {
   if (RF && RF.list !== list) closeReelFeed();
   if (RF) { if (RF.i !== i) { RF.i = i; const s = f.querySelector('.rslide[data-i="' + i + '"]'); if (s) s.scrollIntoView(); playReel(i); } return; }
   if (aud && !aud.paused) aud.pause(); // one sound at a time
-  RF = { i, player: null, ready: false, muted: matchMedia('(pointer:coarse)').matches, list, tries: 0 };
+  RF = { i, player: null, ready: false, muted: false, list, tries: 0 }; // with sound from the start (Chance, 2026-12-07)
   f.className = 'rfeed';
   f.innerHTML = `<div class="rplay"><div id="rytbox"></div></div>
     <div class="rtrack">${list.map(reelSlide).join('')}</div>
@@ -1452,8 +1452,8 @@ function startReelPlayer() {
     if (!RF || RF.player || !window.YT || !YT.Player) return;
     RF.player = new YT.Player('rytbox', {
       videoId: r.id,
-      // phones only start a video by itself when it is muted (build 2026-12-06b, Chance: a tapped reel must play at once),
-      // so a phone starts muted with Tap for sound; once sound is on, every next reel keeps it (same player)
+      // the tap that opened the feed lets it start with sound (Chance, 2026-12-07: never start muted);
+      // only if the phone refuses does it fall back to muted with Tap for sound (reelWatchStart)
       playerVars: { autoplay: 1, mute: RF.muted ? 1 : 0, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, disablekb: 1, loop: 1, playlist: r.id },
       events: {
         onReady: () => { if (!RF) return; RF.ready = true; try { if (RF.muted) RF.player.mute(); RF.player.playVideo(); } catch (e) {} reelUI(); reelWatchStart(); },
