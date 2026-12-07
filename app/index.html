@@ -740,10 +740,14 @@ html.member [data-song].on .spp{box-shadow:0 0 0 4px rgba(216,170,60,0.3)}
 .rgrid .rtile{border-radius:10px}
 .rgrid .rtile .rt{font-size:12px}
 .rhead{display:flex;gap:10px;align-items:center;margin:4px 0 14px}
-.rhead .btn{min-height:40px}
+.rhead .btn{min-height:40px;flex:1;white-space:nowrap;justify-content:center;padding-left:12px;padding-right:12px}
 .rfeed{position:fixed;inset:0;z-index:36;background:#000;color:#fff;display:none;overscroll-behavior:contain}
 html.reelon .rfeed{display:block}
 html.reelon{overflow:hidden}
+.rfeed.needtap .rplay{opacity:1}
+.rfeed.needtap .rtrack{pointer-events:none}
+.rfeed.needtap .rslide.live .rbg,.rfeed.needtap .rslide .rbg{opacity:0}
+.rfeed.needtap .rinfo > *,.rfeed.needtap .rside{pointer-events:auto}
 .rfeed .rtrack{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;z-index:2}
 .rfeed .rtrack::-webkit-scrollbar{display:none}
 .rslide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
@@ -802,7 +806,7 @@ html.reelon{overflow:hidden}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-12-06a';
+const VERSION = '2026-12-06b';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -1353,6 +1357,21 @@ async function loadReels() {
   try { const j = await cacheFetch(DATA + 'shorts.json'); const xs = (j.shorts || []).filter(r => r && r.id); if (xs.length) { REELS = xs; store('iva_reels', xs); } } catch (e) {}
 }
 function reelById(id) { return REELS.find(r => r.id === id) || null; }
+// Shuffle (build 2026-12-06b, Chance): a fresh random order of every reel, for this feed only
+let RSHUF = null;
+function reelsShuffled() { const xs = REELS.slice(); for (let k = xs.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [xs[k], xs[j]] = [xs[j], xs[k]]; } return xs; }
+function reelShuffle() {
+  if (!REELS.length) return;
+  const xs = reelsShuffled();
+  if (RF) { // already watching: reshuffle in place and keep the same player, so sound stays on
+    RF.list = xs; RF.i = 0;
+    const tr = $('#rfeed .rtrack'); tr.innerHTML = xs.map(reelSlide).join(''); tr.scrollTop = 0;
+    playReel(0); toast('Shuffled.');
+    return;
+  }
+  RSHUF = xs; go('#/reels/' + xs[0].id);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-rshuffle]'); if (!b) return; e.preventDefault(); reelShuffle(); });
 function reelThumb(id) { return 'https://i.ytimg.com/vi/' + id + '/oardefault.jpg'; }
 // a brand-new Short has no tall picture yet (YouTube answers a 120 px stand-in): fall back to the wide one
 function reelImgFix(im) { if (!im || im.dataset.fixed) return; if (im.naturalWidth && im.naturalWidth <= 120) { im.dataset.fixed = '1'; im.src = 'https://i.ytimg.com/vi/' + im.dataset.rid + '/hqdefault.jpg'; } }
@@ -1363,7 +1382,8 @@ function reelEp(r) { if (!r || !r.episode || !S.lib) return null; return pick(S.
 function reelTile(r) { return `<a class="rtile" href="#/reels/${esc(r.id)}" aria-label="${esc(r.title)}">${reelImg(r)}<span class="rp">${I.play(13)}</span><span class="rt">${esc(r.title)}</span></a>`; }
 function reelsRow() {
   if (!REELS.length) return '';
-  return `<div class="sec"><div class="sechead"><h2 class="h2">Reels</h2><a href="#/reels">See all</a></div><div class="hscroll reelrow">${REELS.slice(0, 14).map(reelTile).join('')}</div></div>`;
+  if (!reelsRow.pre) { reelsRow.pre = 1; setTimeout(() => { ytApi().catch(() => {}); }, 2500); } // so a tapped reel starts at once
+  return `<div class="sec"><div class="sechead"><h2 class="h2">Reels</h2><span class="shead"><button type="button" class="shufbtn" data-rshuffle aria-label="Shuffle reels">${I.shuffle(17)}</button><a href="#/reels">See all</a></span></div><div class="hscroll reelrow">${REELS.slice(0, 14).map(reelTile).join('')}</div></div>`;
 }
 // the grid of every reel (#/reels), on the episode layer like InnerVerse Music
 function openReels() {
@@ -1381,7 +1401,7 @@ function openReels() {
     <div class="eyebrow" style="margin-top:8px">${I.reels(13)} Short clips from the show</div>
     <h1 class="title">Reels</h1>
     <p class="muted" style="margin:0 0 12px">Tap any reel to watch, swipe up for the next one, and jump into the full episode whenever one grabs you.</p>
-    ${REELS.length ? `<div class="rhead"><a class="btn" href="#/reels/${esc(REELS[0].id)}">${I.play(18)} Watch from the newest</a></div><div class="rgrid">${REELS.map(reelTile).join('')}</div>` : `<div class="empty">The reels could not load. Check your connection.</div>`}
+    ${REELS.length ? `<div class="rhead"><a class="btn" href="#/reels/${esc(REELS[0].id)}">${I.play(18)} Watch newest</a><button type="button" class="btn line" data-rshuffle>${I.shuffle(18)} Shuffle</button></div><div class="rgrid">${REELS.map(reelTile).join('')}</div>` : `<div class="empty">The reels could not load. Check your connection.</div>`}
   </div>`;
   bindBack();
   syncMini();
@@ -1399,16 +1419,18 @@ function reelSlide(r, i) {
 }
 function openReelFeed(id) {
   if (!REELS.length) { toast('The reels could not load. Check your connection.'); return; }
-  let i = Math.max(0, REELS.findIndex(r => r.id === id));
+  const list = RSHUF || (RF ? RF.list : REELS); RSHUF = null;
+  let i = Math.max(0, list.findIndex(r => r.id === id));
   const f = $('#rfeed');
   closeMenu();
-  if (RF && RF.list === REELS) { if (RF.i !== i) { RF.i = i; const s = f.querySelector('.rslide[data-i="' + i + '"]'); if (s) s.scrollIntoView(); playReel(i); } return; }
+  if (RF && RF.list !== list) closeReelFeed();
+  if (RF) { if (RF.i !== i) { RF.i = i; const s = f.querySelector('.rslide[data-i="' + i + '"]'); if (s) s.scrollIntoView(); playReel(i); } return; }
   if (aud && !aud.paused) aud.pause(); // one sound at a time
-  RF = { i, player: null, ready: false, muted: false, list: REELS, tries: 0 };
+  RF = { i, player: null, ready: false, muted: matchMedia('(pointer:coarse)').matches, list, tries: 0 };
   f.className = 'rfeed';
   f.innerHTML = `<div class="rplay"><div id="rytbox"></div></div>
-    <div class="rtrack">${REELS.map(reelSlide).join('')}</div>
-    <div class="rtop"><button class="iconbtn" data-rback aria-label="Back">${I.back(24)}</button><span class="rlbl">Reels</span><span class="sp"></span><button class="iconbtn" data-rgrid aria-label="All reels">${I.grid(22)}</button></div>
+    <div class="rtrack">${list.map(reelSlide).join('')}</div>
+    <div class="rtop"><button class="iconbtn" data-rback aria-label="Back">${I.back(24)}</button><span class="rlbl">Reels</span><span class="sp"></span><button class="iconbtn" data-rshuffle aria-label="Shuffle">${I.shuffle(22)}</button><button class="iconbtn" data-rgrid aria-label="All reels">${I.grid(22)}</button></div>
     <button type="button" class="rsnd" data-rsound>${I.mute(18)} Tap for sound</button>
     <div class="rpaused">${I.play(34)}</div>
     ${load('iva_reelhint') ? '' : '<div class="rhint">Swipe up for the next reel</div>'}`;
@@ -1425,14 +1447,16 @@ function openReelFeed(id) {
   startReelPlayer();
 }
 function startReelPlayer() {
-  const r = REELS[RF.i]; if (!r) return;
+  const r = RF.list[RF.i]; if (!r) return;
   ytApi().catch(() => {}).then(() => {
     if (!RF || RF.player || !window.YT || !YT.Player) return;
     RF.player = new YT.Player('rytbox', {
       videoId: r.id,
-      playerVars: { autoplay: 1, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, disablekb: 1, loop: 1, playlist: r.id },
+      // phones only start a video by itself when it is muted (build 2026-12-06b, Chance: a tapped reel must play at once),
+      // so a phone starts muted with Tap for sound; once sound is on, every next reel keeps it (same player)
+      playerVars: { autoplay: 1, mute: RF.muted ? 1 : 0, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, disablekb: 1, loop: 1, playlist: r.id },
       events: {
-        onReady: () => { if (!RF) return; RF.ready = true; try { RF.player.playVideo(); } catch (e) {} reelWatchStart(); },
+        onReady: () => { if (!RF) return; RF.ready = true; try { if (RF.muted) RF.player.mute(); RF.player.playVideo(); } catch (e) {} reelUI(); reelWatchStart(); },
         onStateChange: ev => reelState(ev.data),
       },
     });
@@ -1444,14 +1468,18 @@ function reelWatchStart() {
   RF.st = setTimeout(() => {
     if (!RF || !RF.player || !RF.ready) return;
     let state = -1; try { state = RF.player.getPlayerState(); } catch (e) {}
-    if (state !== 1 && state !== 3) { try { RF.player.mute(); RF.player.playVideo(); } catch (e) {} RF.muted = true; reelUI(); }
-  }, 1400);
+    if (state !== 1 && state !== 3) {
+      try { RF.player.mute(); RF.player.playVideo(); } catch (e) {} RF.muted = true; reelUI();
+      // still nothing: hand the tap to YouTube's own play button until it plays
+      clearTimeout(RF.nt); RF.nt = setTimeout(() => { if (!RF) return; let s2 = -1; try { s2 = RF.player.getPlayerState(); } catch (e) {} if (s2 !== 1 && s2 !== 3) $('#rfeed').classList.add('needtap'); }, 1600);
+    }
+  }, 900);
 }
 function reelState(st) {
   if (!RF) return;
   const f = $('#rfeed');
   if (st === 1) { // playing
-    f.classList.add('ready'); f.classList.remove('paused');
+    f.classList.add('ready'); f.classList.remove('paused', 'needtap'); clearTimeout(RF.nt);
     $$('#rfeed .rslide').forEach(s => s.classList.toggle('live', +s.dataset.i === RF.i));
     if (aud && !aud.paused) aud.pause();
   }
@@ -1464,17 +1492,17 @@ function reelUI() {
   $$('#rfeed [data-rsound].rside, #rfeed .rside [data-rsound]').forEach(b => { b.innerHTML = RF.muted ? I.mute(22) : I.sound(22); b.setAttribute('aria-label', RF.muted ? 'Turn sound on' : 'Mute'); });
 }
 function playReel(i) {
-  const r = REELS[i]; if (!r || !RF) return;
+  if (!RF) return; const r = RF.list[i]; if (!r) return;
   $$('#rfeed .rslide').forEach(s => s.classList.remove('live'));
   $('#rfeed').classList.remove('paused');
   history.replaceState(null, '', '#/reels/' + r.id); NAV[NAV.length - 1] = location.hash; store('iva_last', location.hash);
   if (!RF.player || !RF.ready) return;
   try { RF.player.loadPlaylist([r.id], 0, 0); RF.player.setLoop(true); } catch (e) { try { RF.player.loadVideoById(r.id); } catch (e2) {} }
-  if (!RF.muted) reelWatchStart();
+  reelWatchStart();
 }
 function closeReelFeed() {
   if (!RF) return;
-  clearTimeout(RF.st);
+  clearTimeout(RF.st); clearTimeout(RF.nt);
   try { RF.player && RF.player.destroy(); } catch (e) {}
   RF = null;
   const f = $('#rfeed'); f.innerHTML = ''; f.className = 'rfeed';
@@ -1490,7 +1518,7 @@ $('#rfeed').addEventListener('click', e => {
     RF.muted = !RF.muted; reelUI(); return;
   }
   if (e.target.closest('[data-rshare]')) {
-    const r = REELS[RF.i]; if (!r) return;
+    const r = RF.list[RF.i]; if (!r) return;
     const u = 'https://youtube.com/shorts/' + r.id;
     if (navigator.share) navigator.share({ title: r.title, url: u }).catch(() => {});
     else { try { navigator.clipboard.writeText(u); toast('Link copied'); } catch (err) {} }
