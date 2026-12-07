@@ -807,7 +807,7 @@ html.reelon{overflow:hidden}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-12-07b';
+const VERSION = '2026-12-07c';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -1434,6 +1434,7 @@ function reelPlayer() {
 }
 function reelGo(i) { // start reel i on the kept player, with sound unless the person muted it
   const r = RF && RF.list[i]; if (!r || !RF.ready) return;
+  RF.hush = false;
   try { RF.player.loadVideoById(r.id); if (RF.muted) RF.player.mute(); else { RF.player.unMute(); RF.player.setVolume(100); } RF.player.playVideo(); } catch (e) {}
   reelWatchStart();
 }
@@ -1469,8 +1470,10 @@ function openReelFeed(id) {
   let st = null;
   tr.addEventListener('scroll', () => {
     f.classList.remove('ready');
+    // the reel leaving the screen goes quiet at once, not when the next one starts (Chance, 2026-12-07)
+    if (RF && !RF.hush && Math.abs(tr.scrollTop - RF.i * tr.clientHeight) > tr.clientHeight * 0.15) { RF.hush = true; try { RF.ready && RF.player.pauseVideo(); } catch (e) {} }
     clearTimeout(st);
-    st = setTimeout(() => { const k = Math.round(tr.scrollTop / Math.max(1, tr.clientHeight)); if (k !== RF.i) { RF.i = k; playReel(k); } else f.classList.add('ready'); }, 140);
+    st = setTimeout(() => { if (!RF) return; const k = Math.round(tr.scrollTop / Math.max(1, tr.clientHeight)); if (k !== RF.i) { RF.i = k; playReel(k); } else { f.classList.add('ready'); if (RF.hush) { RF.hush = false; try { RF.player.playVideo(); } catch (e) {} } } }, 140);
   }, { passive: true });
   startReelPlayer();
 }
@@ -1500,7 +1503,7 @@ function reelState(st) {
     if (aud && !aud.paused) aud.pause();
   }
   if (st === 0) { try { RF.player.seekTo(0, true); RF.player.playVideo(); } catch (e) {} } // a reel loops until you swipe
-  if (st === 2) f.classList.add('paused');
+  if (st === 2 && !RF.hush) f.classList.add('paused');
 }
 function reelUI() {
   const f = $('#rfeed'); if (!f || !RF) return;
