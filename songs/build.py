@@ -207,7 +207,7 @@ def main():
             title=html.escape(s['title']), id=html.escape(sid),
             desc=html.escape(f'An original InnerVerse song from the episode {ep_title}.'),
             url=f'{BASE}{slug}/', art=html.escape(art), art_img=img_tag(art, 750, 'art', 'Art for ' + s['title']), logo=LOGO, audio=f'{AUDIO}{html.escape(s["file"])}',
-            ep_title=html.escape(ep_title), ep_url=f'{SITE}/episodes/{html.escape(s["episode"])}',
+            ep_title=html.escape(ep_title), ep_url=SITE + html.escape(s.get('href') or '/episodes/' + s['episode']),
             length=f' · {clock(s["seconds"])}' if s.get('seconds') else '', more=more, site=SITE)
         os.makedirs(os.path.join(ROOT, slug), exist_ok=True)
         with open(os.path.join(ROOT, slug, 'index.html'), 'w') as f:

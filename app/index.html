@@ -826,7 +826,7 @@ html.reelon{overflow:hidden}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-12-07e';
+const VERSION = '2026-12-07f';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -1140,23 +1140,24 @@ document.addEventListener('pointerdown', e => {
 // ------------------------------------------------------------ episode songs
 // songs/songs.json lists the original songs (one to three per episode), in the order shown; free for everyone.
 // A song is keyed by its own id; s.episode is the episode's free slug. Hearts are kept as 's:<id>' in My library.
-let SONGLIST = [];
+let SONGLIST = [], SONGMETA = {};
 async function loadSongs() {
   try {
     const j = await cacheFetch(SONGS + 'songs.json');
+    SONGMETA = { featuredStart: j.featuredStart || '' };
     SONGLIST = (j.songs || []).filter(s => s && s.id && s.episode && s.file && s.title);
   } catch (e) { SONGLIST = []; }
 }
 // newest episode first, by the episode's release date (Chance, 2026-10-19); an episode's own songs keep their track order
 // a song's date is its episode's air date (Chance, 2026-10-26: "date of episode of origin"), the day it was added only as a fallback
-function songDate(s) { return ((S.lib && S.lib.bySlug['e:' + s.episode]) || {}).date || s.added || ''; }
+function songDate(s) { return ((S.lib && (S.lib.bySlug['e:' + s.episode] || S.lib.bySlug['p:' + s.episode])) || {}).date || s.added || ''; }
 function sortSongs() {
   const d = songDate;
   SONGLIST = SONGLIST.map((s, i) => [s, i]).sort((a, b) => d(b[0]).localeCompare(d(a[0])) || a[1] - b[1]).map(x => x[0]);
 }
 function songById(id) { return id ? SONGLIST.find(s => s.id === id) || SONGLIST.find(s => s.slug === id) || null : null; } // the id, or the title-only slug from a shared link
 function songsFor(epSlug) { return epSlug ? SONGLIST.filter(s => s.episode === epSlug) : []; }
-function songEp(s) { return S.lib ? pick(S.lib.bySlug['e:' + s.episode] || null) : null; }
+function songEp(s) { return S.lib ? pick(S.lib.bySlug['e:' + s.episode] || S.lib.bySlug['p:' + s.episode] || null) : null; } // a members-only episode's song (Inner Circle) keys its /plus slug
 function songEpTitle(s) { const ep = songEp(s); return ep ? ep.title : (s.episodeTitle || 'an InnerVerse episode'); }
 // square art; until Chance sends a song's art, the episode's thumbnail stands in (cropped square)
 function songArtUrl(s, w) { if (s.art) return /^https?:\/\//.test(s.art) ? img(s.art, w || 500) : SONGS + s.art; const ep = songEp(s); return ep ? img(ep.thumb, w || 500) : LOGO; }
@@ -1174,7 +1175,17 @@ function playSong(s, at) {
 // lyrics: [{t: second it starts, l: words, p: 1 new verse, e: second the singing stops before a long instrumental}].
 // A lyrics box (.lyr, data-lyr = song id) lights the line being sung while its song plays and keeps it in view, unless the
 // listener has just scrolled it; tapping a line plays from there.
-function featuredSong() { return SONGLIST.find(s => s.featured) || null; }
+// 2026-12-07 (Chance): more than one song can be featured; they take turns a day at a time (Central time), in the order of
+// their featured number (true counts as 1), the first on SONGMETA.featuredStart. Saturnalia Crossing first, then Electric Oceans.
+function featuredSong() {
+  const f = SONGLIST.filter(s => s.featured).sort((a, b) => (a.featured === true ? 1 : +a.featured) - (b.featured === true ? 1 : +b.featured));
+  if (f.length < 2) return f[0] || null;
+  const ct = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+  const start = SONGMETA.featuredStart || today;
+  const n = Math.max(0, Math.floor((ct(today) - ct(start)) / 864e5));
+  return f[n % f.length];
+}
 function lyrHtml(s, big) {
   return `<div class="lyr${big ? ' big' : ''}" data-lyr="${esc(s.id)}">${(s.lyrics || []).map(l => `<p class="ly${l.p ? ' lp' : ''}" data-t="${+l.t || 0}"${l.e != null ? ` data-e="${+l.e}"` : ''}>${esc(l.l)}</p>`).join('')}</div>`;
 }
@@ -1426,7 +1437,7 @@ function reelImgFix(im) { if (!im || im.dataset.fixed) return; if (im.naturalWid
 document.addEventListener('load', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.rid) reelImgFix(t); }, true);
 document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.rid && !t.dataset.fixed) { t.dataset.fixed = '1'; t.src = 'https://i.ytimg.com/vi/' + t.dataset.rid + '/hqdefault.jpg'; } }, true);
 function reelImg(r, cls) { return `<img${cls ? ` class="${cls}"` : ''} loading="lazy" decoding="async" data-rid="${esc(r.id)}" src="${esc(reelThumb(r.id))}" alt="">`; }
-function reelEp(r) { if (!r || !r.episode || !S.lib) return null; return pick(S.lib.bySlug['e:' + r.episode]) || null; }
+function reelEp(r) { if (!r || !r.episode || !S.lib) return null; return pick(S.lib.bySlug['e:' + r.episode] || S.lib.bySlug['p:' + r.episode]) || null; } // members-only episodes (Inner Circle) key their /plus slug
 function reelLen(s) { s = Math.round(+s || 0); return s > 0 ? Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2) : ''; }
 // one reel: the tall picture with its length in the corner, the title underneath (build 2026-12-07e)
 function reelTile(r) { const d = reelLen(r.seconds); return `<a class="rtile" href="#/reels/${esc(r.id)}"><span class="rpic">${reelImg(r)}${d ? `<span class="rd">${d}</span>` : ''}</span><span class="rt">${esc(r.title)}</span></a>`; }
