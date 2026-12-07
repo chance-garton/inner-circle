@@ -140,6 +140,7 @@ html:not(.member) .chip.on{color:#0A0F1C}
 /* episode page */
 .media{background:#000;border-radius:0;overflow:hidden;margin:0 -16px}
 .media .frame{position:relative;aspect-ratio:16/9;width:100%;background:#000}
+.media .frame.vwait{display:flex;align-items:center;justify-content:center}
 .media .frame iframe,.media .frame .ytp{position:absolute;inset:0;width:100%;height:100%;border:0}
 /* full screen on an iPad home-screen app, where iPadOS turns off the browser's own full screen and YouTube hides its button */
 .mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -807,7 +808,7 @@ html.reelon{overflow:hidden}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-12-07c';
+const VERSION = '2026-12-07d';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -1089,11 +1090,34 @@ function library() {
 // the best version of an episode for this visitor
 function pick(it) { if (!it) return it; if (S.member && it.kind === 'free' && it.plus) return it.plus; if (!S.member && it.kind === 'plus' && it.free) return it.free; return it; }
 function epHref(it) { return it.kind === 'plus' ? '#/p/' + it.slug : '#/e/' + it.slug; }
-async function episodeFile(name) {
-  if (S.files[name]) return S.files[name];
-  const j = await cacheFetch(DATA + 'episodes/' + encodeURIComponent(name) + '.json');
-  S.files[name] = j; return j;
+// One request per episode file per launch: an early start (a tap, or opening the app on an episode) is picked up by the
+// page instead of asked for again (build 2026-12-07d, Chance: an episode page in the app took a very long time to load).
+const FILEREQ = {};
+function episodeFile(name) {
+  if (S.files[name]) return Promise.resolve(S.files[name]);
+  if (!FILEREQ[name]) FILEREQ[name] = cacheFetch(DATA + 'episodes/' + encodeURIComponent(name) + '.json')
+    .then(j => { S.files[name] = j; return j; }, e => { delete FILEREQ[name]; throw e; });
+  return FILEREQ[name];
 }
+// a members' slug's data file is its free twin's; remembered so a launch straight onto a members' page can start it at once
+function rememberFile(slug, file) { if (!slug || !file || slug === file) return; const m = load('iva_epfile', true) || {}; if (m[slug] === file) return; m[slug] = file; const ks = Object.keys(m); if (ks.length > 200) delete m[ks[0]]; store('iva_epfile', m); }
+// start an episode's data file (and a member's video address) before the page asks for them
+function warmEpisode(kind, slug) {
+  if (!slug) return;
+  const it = S.lib && S.lib.bySlug[kind + ':' + slug];
+  const file = it ? it.file : kind === 'p' ? ((load('iva_epfile', true) || {})[slug] || '') : slug;
+  if (file) episodeFile(file).catch(() => {});
+  if (kind === 'p' && S.member) videoLink(slug);
+}
+// a finger down on an episode link starts its page loading (a tap takes a moment between down and up)
+document.addEventListener('pointerdown', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#/e/"],a[href^="#/p/"]'); if (!a) return;
+  const m = a.getAttribute('href').match(/^#\/(e|p)\/([^/?#]+)/); if (!m) return;
+  let kind = m[1], slug = decodeURIComponent(m[2]);
+  const it = S.lib && S.lib.bySlug[kind + ':' + slug];
+  if (S.member && kind === 'e' && it && it.plus) { kind = 'p'; slug = it.plus.slug; }
+  warmEpisode(kind, slug);
+}, { capture: true, passive: true });
 
 // ------------------------------------------------------------ episode songs
 // songs/songs.json lists the original songs (one to three per episode), in the order shown; free for everyone.
@@ -2717,10 +2741,17 @@ function buildEp(kind, it, rec) {
 
 // members' video address from the Worker (2026-11-25): only a signed-in active member gets it.
 // Null on any failure; the public data file no longer carries it, so there is no fallback.
+// Kept in memory for this launch only (never stored on the phone), so going back to an episode needs no new request.
+const VLINK = {};
 function videoLink(slug) {
   if (!S.token || !slug) return Promise.resolve(null);
-  return fetch(AUTH + '/video-link/' + encodeURIComponent(slug), { headers: { Authorization: 'Bearer ' + S.token }, cache: 'no-store' })
+  const k = S.token + '|' + slug;
+  if (VLINK[k]) return VLINK[k];
+  const p = fetch(AUTH + '/video-link/' + encodeURIComponent(slug), { headers: { Authorization: 'Bearer ' + S.token }, cache: 'no-store' })
     .then(r => r.ok ? r.json() : null).then(j => (j && typeof j === 'object') ? j : null).catch(() => null);
+  VLINK[k] = p;
+  p.then(j => { if (!j || !j.video) delete VLINK[k]; }); // a failed or empty answer is asked again next time
+  return p;
 }
 async function openEpisode(kind, slug) {
   const v = $('#ep');
@@ -2743,6 +2774,7 @@ async function openEpisode(kind, slug) {
   v.innerHTML = `<header class="hdr"><div class="row"><button class="iconbtn" id="epBack" aria-label="Back">${I.back(24)}</button><span class="eptitle-mini">${esc(it.title)}</span></div></header><div class="loading"><div class="spin"></div></div>`;
   bindBack();
   const vReq = kind === 'p' ? videoLink(slug) : null;
+  if (kind === 'p') rememberFile(slug, it.file);
   let rec;
   try { rec = await episodeFile(it.file); }
   catch (e) {
@@ -2751,12 +2783,20 @@ async function openEpisode(kind, slug) {
     if (!rec) { $('.loading', v).outerHTML = `<div class="wrap"><div class="empty">This episode's page is not in the app yet.<br><br><a class="btn line" href="${SITE}/${kind === 'p' ? 'plus' : 'episodes'}/${esc(slug)}" target="_blank" rel="noopener">Open it on the website</a></div></div>`; return; }
   }
   if (my !== epReq) return;
-  const vl = vReq ? await vReq : null;
+  // the members' video address comes from the Worker; the page no longer waits for it (build 2026-12-07d). If it is not
+  // back within a moment, the page draws now and the video box shows a spinner until it lands.
+  let vl = null, late = false;
+  if (vReq) {
+    vl = await Promise.race([vReq, new Promise(r => setTimeout(() => r(VWAIT), 300))]);
+    if (vl === VWAIT) { vl = null; late = true; }
+  }
   if (my !== epReq) return;
   EPV = buildEp(kind, it, rec);
   if (EPV.plus && vl && vl.video) EPV.video = vl.video;
+  if (late && EPV.plus) EPV.vWait = vReq.then(j => { const E = EPV && EPV.it === it ? EPV : null; if (E) { E.vWait = null; if (j && j.video) E.video = j.video; } return j; });
   renderEpisode();
 }
+const VWAIT = {};
 function bindBack() {
   const b = $('#epBack'); if (!b) return;
   // one tap home from any episode or music page (build 2026-11-07d, Chance: "a quick one click back to home button at the top, can just be the logo emblem")
@@ -2794,7 +2834,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 function epMode() { return load('iva_mode') || 'watch'; }
 function renderEpisode() {
   const E = EPV, v = $('#ep');
-  const hasVideo = !!(ytId(E.video) || vimeoId(E.video) || odyseeEmbed(E.video));
+  const hasVideo = !!(E.vWait || ytId(E.video) || vimeoId(E.video) || odyseeEmbed(E.video));
   const hasAudio = !!E.audio;
   let mode = (cur && cur.key === E.key) ? 'listen' : epMode();
   if (mode === 'watch' && !hasVideo) mode = 'listen';
@@ -2852,6 +2892,19 @@ function renderEpisode() {
   $('#chapters') && $('#chapters').addEventListener('click', e => { const c = e.target.closest('.chap[data-seek]'); if (c) seekChapter(Number(c.dataset.seek)); });
   setMode(mode, false);
 }
+// after the account's library arrives: the open episode's heart, Watched button and notes catch up
+// (notes only while untouched, so nothing being typed is replaced)
+function refreshEpMine() {
+  const E = EPW; if (!E || !EPV || EPV.it !== E.it) return;
+  const x = libGet(E.it) || {}, sb = $('#epSave');
+  if (sb) { sb.classList.toggle('on', !!x.saved); sb.setAttribute('aria-pressed', !!x.saved); sb.innerHTML = I.heart(22, !!x.saved); }
+  refreshWatchBtn();
+  const ta = $('#myNote');
+  if (ta && document.activeElement !== ta && ta.dataset.first === ta.value && (x.note || '') !== ta.value) {
+    ta.value = x.note || ''; ta.dataset.first = ta.value; ta.dispatchEvent(new Event('ivsync'));
+    if (x.note) $('#noteAcc').classList.add('open');
+  }
+}
 function refreshWatchBtn() {
   const b = $('#epWatched'); if (!b || !EPW) return; const on = isWatched(EPW.it);
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = on ? `${I.check(16)} Watched` : `${I.check(16)} Mark as watched`;
@@ -2875,6 +2928,7 @@ function wireMine(E) {
     await libPut(key(), { saved: on }); refreshLibViews();
   });
   const ta = $('#myNote'), msg = $('#noteMsg'); let t = null, last = ta.value;
+  ta.dataset.first = ta.value; ta.addEventListener('ivsync', () => { last = ta.value; });
   const base = msg.textContent;
   let mt = null;
   const save = async () => { clearTimeout(t); t = null; if (ta.value === last) return; last = ta.value; msg.textContent = 'Saving...'; const ok = await libPut(key(), { note: ta.value }); msg.textContent = ok ? 'Saved' : 'Not saved yet. Check your connection.'; clearTimeout(mt); if (ok) mt = setTimeout(() => { msg.textContent = base; }, 1800); refreshLibViews(); };
@@ -3019,8 +3073,18 @@ document.addEventListener('click', e => {
 const VFBAR = NEED_VFULL ? '<div class="vfbar"><button type="button">Exit full screen</button></div>' : '';
 async function startVideo(at, autoplay) {
   const E = EPV; const media = $('#media'); if (!E || !media) return;
-  const yt = ytId(E.video), vm = vimeoId(E.video), od = odyseeEmbed(E.video);
   if (VP) { seekVideo(at); return; }
+  if (E.vWait) { // the members' video address is still on its way: hold the video's place, then start it
+    VP = { type: 'pending' };
+    media.innerHTML = '<div class="frame vwait"><div class="spin"></div></div>';
+    await E.vWait;
+    if (EPV !== E || !VP || VP.type !== 'pending') return;
+    VP = null;
+    if (!(ytId(E.video) || vimeoId(E.video) || odyseeEmbed(E.video))) { const sc = $('#ep').scrollTop; renderEpisode(); $('#ep').scrollTop = sc; return; } // no video after all: Listen only
+    if (E.mode === 'watch') startVideo(at, autoplay); else media.innerHTML = '';
+    return;
+  }
+  const yt = ytId(E.video), vm = vimeoId(E.video), od = odyseeEmbed(E.video);
   if (yt) {
     VP = { type: 'pending' };
     media.innerHTML = VFBAR + '<div class="frame"><div class="ytp" id="ytp"></div></div>';
@@ -3474,12 +3538,19 @@ function noZoom(doc) {
 noZoom(document);
 
 // ------------------------------------------------------------ boot
+// My library as last seen on this phone, so pages can draw before the account answers; loadMyLib then brings it up to date
+(function seedLib() { const x = S.member ? load('iva_mylib_m', true) : load('iva_mylib', true); if (Array.isArray(x)) x.forEach(v => v && v.key && LIB.set(v.key, v)); else if (x && typeof x === 'object') for (const k in x) LIB.set(k, x[k]); })();
 renderTabs(); renderHome(); renderSearch(); renderLib(); renderMe();
 if (cur) { showMini(); updateMediaSession(); }
+// opened straight onto an episode (the app reopens where it was left): its data file and video address start now,
+// alongside the episode lists, instead of after them (build 2026-12-07d)
+{ const m0 = (location.hash || '').match(/^#\/(e|p)\/([^/?#]+)/); if (m0) { try { warmEpisode(m0[1], decodeURIComponent(m0[2])); } catch (e) {} } }
 route();
 loadLibrary().then(async () => {
-  await loadMyLib();
+  // pages draw as soon as the episode lists are in; the account's library (saved, notes, watched) follows
   renderHome(); renderSearch(); renderLib(); route();
+  await loadMyLib();
+  refreshLibViews(); refreshEpMine();
   setTimeout(() => { if (S.member) { mountChat(); } }, 1500);
 }).catch(() => {
   $('#home').innerHTML = `<header class="hdr"><div class="row">${headerBrand()}</div></header><div class="wrap"><div class="empty">The episodes could not load. Check your connection and pull this screen down or reopen the app.<br><br><button class="btn line" onclick="location.reload()">Try again</button></div></div>`;
