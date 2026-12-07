@@ -741,8 +741,9 @@ html.member [data-song].on .spp{box-shadow:0 0 0 4px rgba(216,170,60,0.3)}
 .rgrid .rtile .rt{font-size:12px}
 .rhead{display:flex;gap:10px;align-items:center;margin:4px 0 14px}
 .rhead .btn{min-height:40px;flex:1;white-space:nowrap;justify-content:center;padding-left:12px;padding-right:12px}
-.rfeed{position:fixed;inset:0;z-index:36;background:#000;color:#fff;display:none;overscroll-behavior:contain}
-html.reelon .rfeed{display:block}
+.rfeed{position:fixed;inset:0;z-index:36;background:#000;color:#fff;overscroll-behavior:contain;visibility:hidden;pointer-events:none}
+html.reelon .rfeed{visibility:visible;pointer-events:auto}
+.rfeed .rbody{display:contents}
 html.reelon{overflow:hidden}
 .rfeed.needtap .rplay{opacity:1}
 .rfeed.needtap .rtrack{pointer-events:none}
@@ -787,7 +788,7 @@ html.reelon{overflow:hidden}
 <section class="view" id="tune" aria-label="Biofield Tuning" hidden></section>
 <section class="view" id="book" aria-label="Book a session" hidden></section>
 <section class="view" id="ep" aria-label="Episode" hidden></section>
-<div class="rfeed" id="rfeed" aria-label="Reels"></div>
+<div class="rfeed" id="rfeed" aria-label="Reels"><div class="rplay"><div id="rytbox"></div></div><div class="rbody"></div></div>
 
 <button class="mini" id="mini" aria-label="Open the player">
   <img id="miniArt" alt="">
@@ -806,7 +807,7 @@ html.reelon{overflow:hidden}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-12-07a';
+const VERSION = '2026-12-07b';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -1369,9 +1370,14 @@ function reelShuffle() {
     playReel(0); toast('Shuffled.');
     return;
   }
-  RSHUF = xs; go('#/reels/' + xs[0].id);
+  RSHUF = xs; openReelFeed(xs[0].id); go('#/reels/' + xs[0].id); // opened inside the tap, so it can play with sound
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-rshuffle]'); if (!b) return; e.preventDefault(); reelShuffle(); });
+// a tapped reel opens right here, inside the tap, so it may start with sound; the link then only updates the address
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#/reels/"]'); if (!a || e.defaultPrevented || a.closest('#rfeed')) return;
+  const m = a.getAttribute('href').match(/^#\/reels\/([\w-]{11})/); if (m) openReelFeed(m[1]);
+}, true);
 function reelThumb(id) { return 'https://i.ytimg.com/vi/' + id + '/oardefault.jpg'; }
 // a brand-new Short has no tall picture yet (YouTube answers a 120 px stand-in): fall back to the wide one
 function reelImgFix(im) { if (!im || im.dataset.fixed) return; if (im.naturalWidth && im.naturalWidth <= 120) { im.dataset.fixed = '1'; im.src = 'https://i.ytimg.com/vi/' + im.dataset.rid + '/hqdefault.jpg'; } }
@@ -1382,7 +1388,7 @@ function reelEp(r) { if (!r || !r.episode || !S.lib) return null; return pick(S.
 function reelTile(r) { return `<a class="rtile" href="#/reels/${esc(r.id)}" aria-label="${esc(r.title)}">${reelImg(r)}<span class="rp">${I.play(13)}</span><span class="rt">${esc(r.title)}</span></a>`; }
 function reelsRow() {
   if (!REELS.length) return '';
-  if (!reelsRow.pre) { reelsRow.pre = 1; setTimeout(() => { ytApi().catch(() => {}); }, 2500); } // so a tapped reel starts at once
+  if (!reelsRow.pre) { reelsRow.pre = 1; setTimeout(reelPlayer, 1500); } // the player waits ready, so a tap starts it at once with sound
   return `<div class="sec"><div class="sechead"><h2 class="h2">Reels</h2><span class="shead"><button type="button" class="shufbtn" data-rshuffle aria-label="Shuffle reels">${I.shuffle(17)}</button><a href="#/reels">See all</a></span></div><div class="hscroll reelrow">${REELS.slice(0, 14).map(reelTile).join('')}</div></div>`;
 }
 // the grid of every reel (#/reels), on the episode layer like InnerVerse Music
@@ -1405,9 +1411,32 @@ function openReels() {
   </div>`;
   bindBack();
   syncMini();
+  reelPlayer();
 }
 // the full-screen feed (#/reels/<id>): one YouTube player that moves from reel to reel, so sound stays on once allowed
 let RF = null; // { i, player, ready, muted, list }
+// One YouTube player, made ahead of time and kept (build 2026-12-07b, Chance: a tapped reel must play at once WITH sound).
+// A phone only lets a video start with sound when play is asked for inside the tap itself, and the player must be ready by then.
+const RP = { player: null, ready: false };
+function reelPlayer() {
+  if (RP.player || !REELS.length) return;
+  ytApi().catch(() => {}).then(() => {
+    if (RP.player || !window.YT || !YT.Player) return;
+    RP.player = new YT.Player('rytbox', {
+      videoId: REELS[0].id,
+      playerVars: { autoplay: 0, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, disablekb: 1 },
+      events: {
+        onReady: () => { RP.ready = true; if (RF && !RF.ready) { RF.player = RP.player; RF.ready = true; reelGo(RF.i); } },
+        onStateChange: ev => { if (RF) reelState(ev.data); },
+      },
+    });
+  });
+}
+function reelGo(i) { // start reel i on the kept player, with sound unless the person muted it
+  const r = RF && RF.list[i]; if (!r || !RF.ready) return;
+  try { RF.player.loadVideoById(r.id); if (RF.muted) RF.player.mute(); else { RF.player.unMute(); RF.player.setVolume(100); } RF.player.playVideo(); } catch (e) {}
+  reelWatchStart();
+}
 function reelSlide(r, i) {
   const ep = reelEp(r), plusGo = ep && ep.kind === 'plus';
   const go = ep ? `<a class="btn rgo${plusGo ? ' gold' : ''}" href="${epHref(ep)}" data-rgo>${I.play(18)} ${plusGo ? 'Watch the full Plus+ episode' : 'Watch the full episode'}</a>`
@@ -1428,8 +1457,7 @@ function openReelFeed(id) {
   if (aud && !aud.paused) aud.pause(); // one sound at a time
   RF = { i, player: null, ready: false, muted: false, list, tries: 0 }; // with sound from the start (Chance, 2026-12-07)
   f.className = 'rfeed';
-  f.innerHTML = `<div class="rplay"><div id="rytbox"></div></div>
-    <div class="rtrack">${list.map(reelSlide).join('')}</div>
+  f.querySelector('.rbody').innerHTML = `<div class="rtrack">${list.map(reelSlide).join('')}</div>
     <div class="rtop"><button class="iconbtn" data-rback aria-label="Back">${I.back(24)}</button><span class="rlbl">Reels</span><span class="sp"></span><button class="iconbtn" data-rshuffle aria-label="Shuffle">${I.shuffle(22)}</button><button class="iconbtn" data-rgrid aria-label="All reels">${I.grid(22)}</button></div>
     <button type="button" class="rsnd" data-rsound>${I.mute(18)} Tap for sound</button>
     <div class="rpaused">${I.play(34)}</div>
@@ -1447,20 +1475,8 @@ function openReelFeed(id) {
   startReelPlayer();
 }
 function startReelPlayer() {
-  const r = RF.list[RF.i]; if (!r) return;
-  ytApi().catch(() => {}).then(() => {
-    if (!RF || RF.player || !window.YT || !YT.Player) return;
-    RF.player = new YT.Player('rytbox', {
-      videoId: r.id,
-      // the tap that opened the feed lets it start with sound (Chance, 2026-12-07: never start muted);
-      // only if the phone refuses does it fall back to muted with Tap for sound (reelWatchStart)
-      playerVars: { autoplay: 1, mute: RF.muted ? 1 : 0, playsinline: 1, controls: 0, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3, disablekb: 1, loop: 1, playlist: r.id },
-      events: {
-        onReady: () => { if (!RF) return; RF.ready = true; try { if (RF.muted) RF.player.mute(); RF.player.playVideo(); } catch (e) {} reelUI(); reelWatchStart(); },
-        onStateChange: ev => reelState(ev.data),
-      },
-    });
-  });
+  if (RP.ready) { RF.player = RP.player; RF.ready = true; reelGo(RF.i); reelUI(); } // still inside the tap
+  else reelPlayer(); // first time: it plays as soon as the player is ready
 }
 // if the phone will not start it with sound, start it muted and offer "Tap for sound"
 function reelWatchStart() {
@@ -1473,7 +1489,7 @@ function reelWatchStart() {
       // still nothing: hand the tap to YouTube's own play button until it plays
       clearTimeout(RF.nt); RF.nt = setTimeout(() => { if (!RF) return; let s2 = -1; try { s2 = RF.player.getPlayerState(); } catch (e) {} if (s2 !== 1 && s2 !== 3) $('#rfeed').classList.add('needtap'); }, 1600);
     }
-  }, 900);
+  }, 1500);
 }
 function reelState(st) {
   if (!RF) return;
@@ -1497,15 +1513,14 @@ function playReel(i) {
   $('#rfeed').classList.remove('paused');
   history.replaceState(null, '', '#/reels/' + r.id); NAV[NAV.length - 1] = location.hash; store('iva_last', location.hash);
   if (!RF.player || !RF.ready) return;
-  try { RF.player.loadPlaylist([r.id], 0, 0); RF.player.setLoop(true); } catch (e) { try { RF.player.loadVideoById(r.id); } catch (e2) {} }
-  reelWatchStart();
+  reelGo(i);
 }
 function closeReelFeed() {
   if (!RF) return;
   clearTimeout(RF.st); clearTimeout(RF.nt);
-  try { RF.player && RF.player.destroy(); } catch (e) {}
+  try { RP.player && RP.ready && RP.player.stopVideo(); } catch (e) {} // the player stays, ready for the next tap
   RF = null;
-  const f = $('#rfeed'); f.innerHTML = ''; f.className = 'rfeed';
+  const f = $('#rfeed'); f.querySelector('.rbody').innerHTML = ''; f.className = 'rfeed';
   document.documentElement.classList.remove('reelon');
 }
 $('#rfeed').addEventListener('click', e => {
