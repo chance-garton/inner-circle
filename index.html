@@ -678,8 +678,9 @@ body.dropping::after{content:"Drop photos or videos to add them";position:fixed;
 .fins{position:absolute;right:3px;bottom:2px;display:flex}
 .fins .ibtn{width:38px;height:40px;color:var(--muted)}
 .compose .send{width:44px;height:44px;box-shadow:0 6px 18px rgba(216,170,60,0.25)}
-.jump{bottom:calc(var(--both) + 12px)}
-.unseen{bottom:calc(var(--both) + 10px)}
+/* the catch-up buttons sit above the messages (layer 1) and the message box (layer 3), or bubbles cover them (member report 2026-12-09) */
+.jump{bottom:calc(var(--both) + 12px);z-index:4}
+.unseen{bottom:calc(var(--both) + 10px);z-index:4}
 .jump.show ~ .unseen{bottom:calc(var(--both) + 60px)}
 .unmenu{bottom:calc(var(--both) + 112px)}
 .row{gap:8px;margin-top:2px}
@@ -1784,7 +1785,7 @@ function unfurlHtml(e, kind, slug, tag) {
 // on the website the card plays it here with one shared audio element.
 let SONGS_P = null; const SONGS_BY = {}, SONG_ORDER = {};
 function loadSongs() {
-  if (!SONGS_P) SONGS_P = fetch(SONGS_URL + 'songs.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { (j.songs || []).forEach((x, i) => { if (x && x.id) { SONGS_BY[x.id] = x; SONG_ORDER[x.id] = i; if (x.slug) { SONGS_BY[x.slug] = x; SONG_ORDER[x.slug] = i; } } }); }).catch(() => { SONGS_P = null; });
+  if (!SONGS_P) SONGS_P = fetch(SONGS_URL + 'songs.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { (j.songs || []).forEach((x, i) => { if (x && x.id) { SONGS_BY[x.id] = x; SONG_ORDER[x.id] = i; } }); }).catch(() => { SONGS_P = null; });
   return SONGS_P || Promise.resolve();
 }
 const SP = { a: null, id: '', appId: '', appOn: false };
@@ -3747,7 +3748,7 @@ function pickEpisode(done, withMusic) {
       return `<button type="button" class="eprow songrow" role="listitem" data-i="${i}">${a ? `<img src="${esc(a)}" alt="" loading="lazy">` : '<span class="sgph"></span>'}
         <span class="epr"><span class="ue">Music</span><span class="ut">${esc(x.title)}</span><span class="um">${esc(x.episodeTitle || '')}</span></span></button>`;
     }).join('') + (hits.length > shown ? '<button type="button" class="btn2 sm epmore" id="epMore">Show more</button>' : '');
-    box.querySelectorAll('.eprow').forEach(b => b.onclick = () => { const x = hits[Number(b.dataset.i)]; closeOverlay(); done(SONGS_URL + (x.slug || x.id) + '/'); }); // the title-only address (2026-11-29); id links already posted still play
+    box.querySelectorAll('.eprow').forEach(b => b.onclick = () => { const x = hits[Number(b.dataset.i)]; closeOverlay(); done(SONGS_URL + x.id + '/'); });
     const more = box.querySelector('#epMore'); if (more) more.onclick = () => { shown += 60; draw(); };
   };
   const draw = () => { if (!ready) return; if (mode === 'music') drawMusic(); else drawVideo(); };
@@ -3763,7 +3764,7 @@ function pickEpisode(done, withMusic) {
   setMode(mode);
   Promise.all([loadIndexes(), withMusic ? loadSongs() : Promise.resolve()]).then(([ix]) => {
     all = episodeList(ix);
-    if (withMusic) songs = [...new Set(Object.values(SONGS_BY))].sort((a, b) => (SONG_ORDER[a.id] ?? 1e9) - (SONG_ORDER[b.id] ?? 1e9));
+    if (withMusic) songs = Object.values(SONGS_BY).sort((a, b) => (SONG_ORDER[a.id] ?? 1e9) - (SONG_ORDER[b.id] ?? 1e9));
     ready = true; draw();
   }).catch(() => { box.innerHTML = '<div class="eplmsg">The list could not load. Check your connection.</div>'; });
   if (matchMedia('(hover: hover)').matches) setTimeout(() => q.focus(), 50);
