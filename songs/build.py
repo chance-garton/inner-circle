@@ -220,6 +220,14 @@ def main():
             with open(os.path.join(ROOT, sid, 'index.html'), 'w') as f:
                 f.write(FORWARD.format(url=f'{BASE}{slug}/', title=html.escape(s['title'])))
             built.add(sid)
+        for old in s.get('oldSlugs') or []:
+            # an address shared before a title change (2026-12-09: saturnalia-crossing) keeps working
+            if old in (slug, sid):
+                continue
+            os.makedirs(os.path.join(ROOT, old), exist_ok=True)
+            with open(os.path.join(ROOT, old, 'index.html'), 'w') as f:
+                f.write(FORWARD.format(url=f'{BASE}{slug}/', title=html.escape(s['title'])))
+            built.add(old)
     for name in os.listdir(ROOT):
         p = os.path.join(ROOT, name)
         if os.path.isdir(p) and name not in built and os.path.exists(os.path.join(p, 'index.html')):
