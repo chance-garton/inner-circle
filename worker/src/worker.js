@@ -1096,9 +1096,11 @@ export class Room {
       } else {
         this.sql.exec('UPDATE members SET email = ?, source = ? WHERE uid = ?', who.email, who.source, who.uid);
       }
-      // Roles follow the email, so they are only given on a Plus+ (Memberful) sign-in, where the email is
-      // confirmed by the emailed link or code; a Patreon sign-in reports an email the patron typed (2026-11-10).
-      const trusted = who.source === 'memberful';
+      // Roles follow the email, so they are only given on a Plus+ sign-in, where the email is confirmed by the
+      // emailed link or code: Memberful's, or (source 'email', after the switch off Memberful, 2026-12) our own
+      // innerverse-members sign-in, which proves the email before any sign-in. A Patreon sign-in reports an
+      // email the patron typed, so it never carries a role (2026-11-10).
+      const trusted = who.source === 'memberful' || who.source === 'email';
       if (trusted && hosts.includes(who.email)) this.sql.exec("UPDATE members SET role = 'host' WHERE uid = ?", who.uid);
       // The Host identity cannot be entered through any other door.
       if (!trusted && (hosts.includes(who.email) || (m && m.role === 'host'))) { this.send(ws, { t: 'denied', why: 'signed-out' }); return ws.close(4003, 'signed out'); }
