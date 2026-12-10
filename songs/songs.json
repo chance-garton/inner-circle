@@ -2,6 +2,17 @@
   "about": "Original songs made for InnerVerse episodes. The app orders songs by their episode's release date, newest first, and keeps one episode's songs in the order listed here (track order); keep this file in the same order so it reads the way the app shows it. id names the song (and its files and share page, songs/<id>/); episode is the episode's FREE slug (the /episodes/<slug> address); art is the square cover's address on images.innerversepodcast.com (copied there first), a square image in this folder, or empty to fall back to the episode's thumbnail. After any change here, run: python3 songs/build.py Two optional fields: featured (true on the one song shown at the top of the Music page on the website and in the app; keep it on one song at a time) and lyrics (a list of lines, each {t: the second it starts, l: the words as Chance wrote them, p: 1 when it starts a new verse, e: the second the singing stops, only before a long instrumental}); a song with lyrics shows them while it plays, the current line lit. slug is the song's address (the share page songs/<slug>/ and the website's /music?song=<slug>): the title alone, lowercase with hyphens, no episode or guest name (Chance, 2026-11-29); it must be unique. id stays as it is for good (it keys hearts, the mp3 file and the lock screen cover at songs/<id>/cover.jpg), and an old songs/<id>/ address forwards to the slug page, and so does each name in oldSlugs (an address used before a title change). featured may also be a number: two or more featured songs take turns a day at a time (Central time) in that order, the first on featuredStart (2026-12-07: Saturnalia Caroling, then Electric Oceans). href (optional) is the song's episode page when it is not /episodes/<episode>, such as a members-only /plus page.",
   "songs": [
     {
+      "id": "astroherbalism-sagittarius-the-singing-bow",
+      "slug": "the-singing-bow",
+      "episode": "astroherbalism-sagittarius",
+      "episodeTitle": "Sagittarius Herbs for Vision, the Liver & Restless Fire | Astro-Herbalism",
+      "title": "The Singing Bow",
+      "file": "astroherbalism-sagittarius-the-singing-bow.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-astroherbalism-sagittarius/the-singing-bow-cover/orig.jpg",
+      "seconds": 209,
+      "added": "2026-12-09"
+    },
+    {
       "id": "what-is-biofield-tuning-biofield-fluency",
       "slug": "biofield-fluency",
       "episode": "what-is-biofield-tuning",
@@ -676,34 +687,123 @@
       "href": "/plus/inner-circle-12",
       "featured": 1,
       "lyrics": [
-        {"t": 0.0, "l": "He lives at the north pole"},
-        {"t": 2.0, "l": "with all the elves and sprites"},
-        {"t": 5.2, "l": "He's checking his big list,"},
-        {"t": 7.72, "l": "are you in his book of life?"},
-        {"t": 9.88, "l": "You'd better watch out,"},
-        {"t": 11.08, "l": "and you better not cry"},
-        {"t": 12.26, "l": "cuz he's coming back,"},
-        {"t": 13.46, "l": "the old god of time"},
-        {"t": 15.68, "l": "He comes around once a year", "p": 1},
-        {"t": 19.78, "l": "He used to judge your soul"},
-        {"t": 22.16, "l": "The wild hunter we used to fear"},
-        {"t": 24.22, "l": "but now he just leaves coal"},
-        {"t": 28.6, "l": "He's a jolly old winter goat", "p": 1},
-        {"t": 30.74, "l": "there's a twinkle in his eye"},
-        {"t": 33.32, "l": "Same old job, new red coat"},
-        {"t": 36.2, "l": "he's bringing a surprise"},
-        {"t": 38.42, "l": "at Christmas time he dies"},
-        {"t": 40.74, "l": "as the sun can barely rise"},
-        {"t": 43.22, "l": "but then he's born again"},
-        {"t": 45.2, "l": "and the new year can begin"},
-        {"t": 50.4, "l": "He comes around once a year", "p": 1},
-        {"t": 53.06, "l": "He used to judge your soul"},
-        {"t": 54.94, "l": "The all father we used to fear"},
-        {"t": 57.9, "l": "but now he just leaves coal."},
-        {"t": 60.42, "l": "He comes around once a year", "p": 1},
-        {"t": 62.7, "l": "He used to judge your soul"},
-        {"t": 64.5, "l": "The all father we used to fear"},
-        {"t": 67.4, "l": "but now he just leaves coal.", "e": 72.0}
+        {
+          "t": 0.0,
+          "l": "He lives at the north pole"
+        },
+        {
+          "t": 2.0,
+          "l": "with all the elves and sprites"
+        },
+        {
+          "t": 5.2,
+          "l": "He's checking his big list,"
+        },
+        {
+          "t": 7.72,
+          "l": "are you in his book of life?"
+        },
+        {
+          "t": 9.88,
+          "l": "You'd better watch out,"
+        },
+        {
+          "t": 11.08,
+          "l": "and you better not cry"
+        },
+        {
+          "t": 12.26,
+          "l": "cuz he's coming back,"
+        },
+        {
+          "t": 13.46,
+          "l": "the old god of time"
+        },
+        {
+          "t": 15.68,
+          "l": "He comes around once a year",
+          "p": 1
+        },
+        {
+          "t": 19.78,
+          "l": "He used to judge your soul"
+        },
+        {
+          "t": 22.16,
+          "l": "The wild hunter we used to fear"
+        },
+        {
+          "t": 24.22,
+          "l": "but now he just leaves coal"
+        },
+        {
+          "t": 28.6,
+          "l": "He's a jolly old winter goat",
+          "p": 1
+        },
+        {
+          "t": 30.74,
+          "l": "there's a twinkle in his eye"
+        },
+        {
+          "t": 33.32,
+          "l": "Same old job, new red coat"
+        },
+        {
+          "t": 36.2,
+          "l": "he's bringing a surprise"
+        },
+        {
+          "t": 38.42,
+          "l": "at Christmas time he dies"
+        },
+        {
+          "t": 40.74,
+          "l": "as the sun can barely rise"
+        },
+        {
+          "t": 43.22,
+          "l": "but then he's born again"
+        },
+        {
+          "t": 45.2,
+          "l": "and the new year can begin"
+        },
+        {
+          "t": 50.4,
+          "l": "He comes around once a year",
+          "p": 1
+        },
+        {
+          "t": 53.06,
+          "l": "He used to judge your soul"
+        },
+        {
+          "t": 54.94,
+          "l": "The all father we used to fear"
+        },
+        {
+          "t": 57.9,
+          "l": "but now he just leaves coal."
+        },
+        {
+          "t": 60.42,
+          "l": "He comes around once a year",
+          "p": 1
+        },
+        {
+          "t": 62.7,
+          "l": "He used to judge your soul"
+        },
+        {
+          "t": 64.5,
+          "l": "The all father we used to fear"
+        },
+        {
+          "t": 67.4,
+          "l": "but now he just leaves coal.",
+          "e": 72.0
+        }
       ]
     },
     {
@@ -862,47 +962,187 @@
       "added": "2026-11-29",
       "featured": 2,
       "lyrics": [
-        {"t": 15.58, "l": "When did we get …"},
-        {"t": 18.9, "l": "So dissonant"},
-        {"t": 22.04, "l": "Is being sick", "p": 1},
-        {"t": 25.29, "l": "Permanent?"},
-        {"t": 27.89, "l": "Is a disease", "p": 1},
-        {"t": 28.91, "l": "Your identity?"},
-        {"t": 30.08, "l": "What does it mean", "p": 1},
-        {"t": 31.92, "l": "Who are you really?"},
-        {"t": 34.5, "l": "Just a body or", "p": 1},
-        {"t": 35.79, "l": "are you energy?"},
-        {"t": 38.52, "l": "A Field of feeling…", "p": 1},
-        {"t": 42.71, "l": "And frequencies"},
-        {"t": 47.01, "l": "We’re memories…", "p": 1},
-        {"t": 52.65, "l": "in motion"},
-        {"t": 62.1, "l": "Like electric…", "p": 1},
-        {"t": 65.34, "l": "oceans.", "e": 66.3},
-        {"t": 85.73, "l": "Left our herbalists", "p": 1},
-        {"t": 87.39, "l": "And got pharmacists"},
-        {"t": 88.6, "l": "Asking the experts"},
-        {"t": 90.11, "l": "instead of our own hearts."},
-        {"t": 91.85, "l": "Diets and regimens", "p": 1},
-        {"t": 93.76, "l": "Toxic medicine"},
-        {"t": 94.9, "l": "sick and depressed"},
-        {"t": 96.32, "l": "Exhausted and stressed"},
-        {"t": 97.97, "l": "It’s safe to express", "p": 1},
-        {"t": 99.49, "l": "Don’t have to repress"},
-        {"t": 101.36, "l": "You’ve got permission"},
-        {"t": 102.92, "l": "Health is your mission"},
-        {"t": 104.52, "l": "Life isn’t one-size-fits-all."},
-        {"t": 107.81, "l": "You are not a protocol."},
-        {"t": 110.98, "l": "Breaking the pattern", "p": 1},
-        {"t": 112.54, "l": "Clearing the static"},
-        {"t": 114.11, "l": "Symptoms are symbols,"},
-        {"t": 115.84, "l": "pain is a signal"},
-        {"t": 117.92, "l": "Your body knows"},
-        {"t": 119.54, "l": "the song of your soul."},
-        {"t": 122.86, "l": "Here we go", "p": 1, "e": 124.1},
-        {"t": 136.6, "l": "We’re memories…", "p": 1},
-        {"t": 142.23, "l": "in motion"},
-        {"t": 151.7, "l": "Like electric…", "p": 1},
-        {"t": 154.91, "l": "oceans.", "e": 156.0}
+        {
+          "t": 15.58,
+          "l": "When did we get …"
+        },
+        {
+          "t": 18.9,
+          "l": "So dissonant"
+        },
+        {
+          "t": 22.04,
+          "l": "Is being sick",
+          "p": 1
+        },
+        {
+          "t": 25.29,
+          "l": "Permanent?"
+        },
+        {
+          "t": 27.89,
+          "l": "Is a disease",
+          "p": 1
+        },
+        {
+          "t": 28.91,
+          "l": "Your identity?"
+        },
+        {
+          "t": 30.08,
+          "l": "What does it mean",
+          "p": 1
+        },
+        {
+          "t": 31.92,
+          "l": "Who are you really?"
+        },
+        {
+          "t": 34.5,
+          "l": "Just a body or",
+          "p": 1
+        },
+        {
+          "t": 35.79,
+          "l": "are you energy?"
+        },
+        {
+          "t": 38.52,
+          "l": "A Field of feeling…",
+          "p": 1
+        },
+        {
+          "t": 42.71,
+          "l": "And frequencies"
+        },
+        {
+          "t": 47.01,
+          "l": "We’re memories…",
+          "p": 1
+        },
+        {
+          "t": 52.65,
+          "l": "in motion"
+        },
+        {
+          "t": 62.1,
+          "l": "Like electric…",
+          "p": 1
+        },
+        {
+          "t": 65.34,
+          "l": "oceans.",
+          "e": 66.3
+        },
+        {
+          "t": 85.73,
+          "l": "Left our herbalists",
+          "p": 1
+        },
+        {
+          "t": 87.39,
+          "l": "And got pharmacists"
+        },
+        {
+          "t": 88.6,
+          "l": "Asking the experts"
+        },
+        {
+          "t": 90.11,
+          "l": "instead of our own hearts."
+        },
+        {
+          "t": 91.85,
+          "l": "Diets and regimens",
+          "p": 1
+        },
+        {
+          "t": 93.76,
+          "l": "Toxic medicine"
+        },
+        {
+          "t": 94.9,
+          "l": "sick and depressed"
+        },
+        {
+          "t": 96.32,
+          "l": "Exhausted and stressed"
+        },
+        {
+          "t": 97.97,
+          "l": "It’s safe to express",
+          "p": 1
+        },
+        {
+          "t": 99.49,
+          "l": "Don’t have to repress"
+        },
+        {
+          "t": 101.36,
+          "l": "You’ve got permission"
+        },
+        {
+          "t": 102.92,
+          "l": "Health is your mission"
+        },
+        {
+          "t": 104.52,
+          "l": "Life isn’t one-size-fits-all."
+        },
+        {
+          "t": 107.81,
+          "l": "You are not a protocol."
+        },
+        {
+          "t": 110.98,
+          "l": "Breaking the pattern",
+          "p": 1
+        },
+        {
+          "t": 112.54,
+          "l": "Clearing the static"
+        },
+        {
+          "t": 114.11,
+          "l": "Symptoms are symbols,"
+        },
+        {
+          "t": 115.84,
+          "l": "pain is a signal"
+        },
+        {
+          "t": 117.92,
+          "l": "Your body knows"
+        },
+        {
+          "t": 119.54,
+          "l": "the song of your soul."
+        },
+        {
+          "t": 122.86,
+          "l": "Here we go",
+          "p": 1,
+          "e": 124.1
+        },
+        {
+          "t": 136.6,
+          "l": "We’re memories…",
+          "p": 1
+        },
+        {
+          "t": 142.23,
+          "l": "in motion"
+        },
+        {
+          "t": 151.7,
+          "l": "Like electric…",
+          "p": 1
+        },
+        {
+          "t": 154.91,
+          "l": "oceans.",
+          "e": 156.0
+        }
       ]
     }
   ],
