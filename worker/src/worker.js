@@ -300,6 +300,19 @@ async function route(req, env, url, path, okOrigin) {
       return room.fetch(new Request('https://room/' + (req.method === 'GET' ? 'lib-get' : 'lib-set'), { method: 'POST', body: JSON.stringify({ uid: who.uid, body }) }));
     }
 
+    // ---- a member's own chat profile, read and edited from the Plus+ account page (2026-12). Same rules as
+    // the profile screen in the chat; only someone who has already joined the chat has a profile to edit.
+    if (path === '/api/profile') {
+      if (!okOrigin) return json({ error: 'origin not allowed' }, 403);
+      const who = await verify(bearer(req), env);
+      if (!who || !who.entitled) return json({ error: 'not a member' }, 401);
+      let body = {};
+      if (req.method === 'POST') { try { body = await req.json(); } catch (e) { /* empty */ } }
+      else if (req.method !== 'GET') return json({ error: 'method' }, 405);
+      const room = env.ROOM.get(env.ROOM.idFromName('lounge'));
+      return room.fetch(new Request('https://room/' + (req.method === 'GET' ? 'profile-get' : 'profile-set'), { method: 'POST', body: JSON.stringify({ uid: who.uid, body }) }));
+    }
+
     // ---- Super Chat: a member pays (Stripe embedded Checkout) and the message posts once the payment clears
     if ((path === '/api/super/start' || path === '/api/super/confirm') && req.method === 'POST') {
       if (!okOrigin) return json({ error: 'origin not allowed' }, 403);
@@ -880,6 +893,22 @@ export class Room {
     if (path === '/super-confirm') return this.superConfirm(await req.json());
     if (path === '/super-web-start') return this.superStart(await req.json());
     if (path === '/super-list') return this.superList(await req.json());
+    if (path === '/profile-get' || path === '/profile-set') {
+      const { uid, body } = await req.json();
+      const me = this.member(uid);
+      // Only someone who has joined the chat (and not been removed) has a profile here.
+      if (!me || me.banned || !me.profile_done) return json({ joined: false, signs: SIGNS });
+      if (path === '/profile-set') {
+        // Favorites are picked in the chat; the account page leaves them as they are unless it sends them.
+        const msg = { ...body, favorites: Array.isArray(body && body.favorites) ? body.favorites : safeArr(me.favorites) };
+        const bad = this.saveProfile(me, msg, Date.now());
+        if (bad) return json({ error: bad }, 400);
+        this.broadcast({ t: 'person', p: this.person(this.member(uid)) });
+        for (const ws of this.state.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.uid === uid) this.send(ws, { t: 'me', me: this.meFor(uid) }); }
+      }
+      const m = this.meFor(uid);
+      return json({ joined: true, signs: SIGNS, profile: { name: m.name, avatar: m.avatar, bio: m.bio, sun: m.sun, moon: m.moon, rising: m.rising, interests: m.interests, favorites: m.favorites } });
+    }
     if (path === '/lib-get' || path === '/lib-set') {
       const { uid, body } = await req.json(); const now = Date.now();
       if (path === '/lib-set') {
@@ -1144,15 +1173,8 @@ export class Room {
       }
 
       case 'profile': {
-        const name = clean(msg.name, 40);
-        if (!name) return this.send(ws, { t: 'error', what: 'profile', text: 'Please choose a display name.' });
-        const avatar = typeof msg.avatar === 'string' && (/^sym:(sun|moon|eye|star|triangle|leaf)$/.test(msg.avatar) || /^img:circle\/[0-9a-f-]{36}\.(png|jpg|gif|webp)$/.test(msg.avatar)) ? msg.avatar : '';
-        const sign = s => SIGNS.includes(s) ? s : '';
-        const interests = Array.isArray(msg.interests) ? msg.interests.map(x => clean(x, 40)).filter(Boolean).slice(0, 5) : [];
-        const favorites = Array.isArray(msg.favorites) ? msg.favorites.map(x => clean(x, 120)).filter(s => /^[a-z0-9-]+$/.test(s)).slice(0, 3) : [];
-        const joined = me.joined || now;
-        this.sql.exec(`UPDATE members SET name = ?, avatar = ?, bio = ?, sun = ?, moon = ?, rising = ?, interests = ?, favorites = ?, joined = ?, profile_done = 1 WHERE uid = ?`,
-          name, avatar, clean(msg.bio, 160), sign(msg.sun), sign(msg.moon), sign(msg.rising), JSON.stringify(interests), JSON.stringify(favorites), joined, me.uid);
+        const bad = this.saveProfile(me, msg, now);
+        if (bad) return this.send(ws, { t: 'error', what: 'profile', text: bad });
         const wasReady = att.ready;
         ws.serializeAttachment({ ...att, ready: !!me.rules_ok });
         this.send(ws, { t: 'me', me: this.meFor(me.uid) });
@@ -1702,6 +1724,20 @@ export class Room {
     const m = this.member(uid); if (!m) return;
     const list = [e].concat(safeArr(m.recent).filter(x => x !== e)).slice(0, 24);
     this.sql.exec('UPDATE members SET recent = ? WHERE uid = ?', JSON.stringify(list), uid);
+  }
+
+  // One place for the profile rules, used by the chat's profile screen and the account page.
+  saveProfile(me, msg, now) {
+    const name = clean(msg.name, 40);
+    if (!name) return 'Please choose a display name.';
+    const avatar = typeof msg.avatar === 'string' && (/^sym:(sun|moon|eye|star|triangle|leaf)$/.test(msg.avatar) || /^img:circle\/[0-9a-f-]{36}\.(png|jpg|gif|webp)$/.test(msg.avatar)) ? msg.avatar : '';
+    const sign = s => SIGNS.includes(s) ? s : '';
+    const interests = Array.isArray(msg.interests) ? msg.interests.map(x => clean(x, 40)).filter(Boolean).slice(0, 5) : [];
+    const favorites = Array.isArray(msg.favorites) ? msg.favorites.map(x => clean(x, 120)).filter(s => /^[a-z0-9-]+$/.test(s)).slice(0, 3) : [];
+    const joined = me.joined || now;
+    this.sql.exec(`UPDATE members SET name = ?, avatar = ?, bio = ?, sun = ?, moon = ?, rising = ?, interests = ?, favorites = ?, joined = ?, profile_done = 1 WHERE uid = ?`,
+      name, avatar, clean(msg.bio, 160), sign(msg.sun), sign(msg.moon), sign(msg.rising), JSON.stringify(interests), JSON.stringify(favorites), joined, me.uid);
+    return null;
   }
 
   meFor(uid) {
