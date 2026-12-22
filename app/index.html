@@ -100,6 +100,19 @@ input{font:inherit;color:inherit}
 .hero .t{font-family:var(--display);font-size:22px;font-weight:600;line-height:1.22;margin:6px 0 4px}
 .hero .acts{display:flex;gap:10px;margin-top:12px}
 .hero .acts .btn{flex:1}
+/* a premiere still to come, or playing right now (2026-12-22) */
+.premdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#F0503C;margin-right:8px;vertical-align:1px;animation:premdot 1.6s ease-in-out infinite}
+@keyframes premdot{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.premdot{animation:none}}
+.livetxt{color:#FF8A78;font-weight:700}
+.premline{color:var(--gold);font-weight:700}
+.premc{display:flex;gap:14px;align-items:center;padding:12px;border-radius:16px;background:var(--card);border:1px solid rgba(216,170,60,.38);margin-top:8px}
+.premc .art{width:132px;flex:none;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--card2)}
+.premc .pi{min-width:0;flex:1}
+.premc .premline,.premc .livetxt{font-size:13px;line-height:1.35}
+.premc .t{font-weight:700;font-size:15.5px;line-height:1.3;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.prempill{display:inline-flex;align-items:center;margin:2px 0 12px;padding:7px 14px;border-radius:999px;border:1px solid rgba(216,170,60,.5);background:rgba(216,170,60,.1);font-size:13.5px;line-height:1.35}
+.tile .m.premline{color:var(--gold)}
 
 /* rows */
 .hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
@@ -826,11 +839,12 @@ html.reelon{overflow:hidden}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-12-09a';
+const VERSION = '2026-12-22a';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
 const SITE = 'https://www.innerversepodcast.com';
+const HOLDS = 'https://raw.githubusercontent.com/chance-garton/innerverse-site/main/data/premieres.json'; // the website's held premiere pages
 const SONGS = location.origin + '/songs/'; // the episode songs: songs.json, share pages and covers, public, in this repo
 const SONG_AUDIO = 'https://audio.innerversepodcast.com/songs/'; // the song mp3s, in the innerverse-audio R2 bucket since 2026-11-10 (off GitHub Pages)
 const TOKEN_KEY = 'ivc_token'; // shared with the Inner Circle page on this address
@@ -1071,10 +1085,12 @@ async function loadLibrary() {
     cacheFetch(DATA + 'episodes/_corpus.json').catch(() => null),
     loadSongs(),
     loadReels(),
+    loadPrems(),
   ]);
   const lines = {};
   if (corpus && corpus.records) for (const r of corpus.records) { const f = r.fields || {}; if (f.Slug) lines[f.Slug] = f['Topic Line'] || ''; }
-  const free = (ei.episodes || []).map(e => ({
+  const free = (ei.episodes || []).map((e, i) => ({
+    _i: i,
     key: 'e:' + e.slug, kind: 'free', slug: e.slug, file: e.slug, title: e.title, thumb: e.thumb, date: e.date || '',
     shows: (e.shows || []).map(showName), guests: e.guests || [], tags: e.tags || [], topics: e.topics || [],
     topicLine: e.topicLine || lines[e.slug] || '', duration: e.duration || '',
@@ -1088,16 +1104,94 @@ async function loadLibrary() {
   const plusByFree = {}, bySlug = {};
   for (const p of plus) { if (p.freeSlug) plusByFree[p.freeSlug] = p; bySlug['p:' + p.slug] = p; }
   for (const f of free) { bySlug['e:' + f.slug] = f; if (plusByFree[f.slug]) f.plus = plusByFree[f.slug]; }
-  for (const p of plus) if (p.freeSlug && bySlug['e:' + p.freeSlug]) p.free = bySlug['e:' + p.freeSlug];
+  for (const p of plus) if (p.freeSlug && bySlug['e:' + p.freeSlug]) { p.free = bySlug['e:' + p.freeSlug]; p._i = p.free._i; }
   for (const it of free.concat(plus)) {
     it._t = norm(it.title); it._l = norm(it.topicLine); it._g = norm(it.guests.join(' '));
     it._k = norm(it.tags.join(' ')); it._s = norm(it.shows.join(' ')); it._p = norm(it.topics.join(' '));
   }
-  const byDate = (a, b) => (b.date || '').localeCompare(a.date || '') || a.title.localeCompare(b.title);
-  free.sort(byDate); plus.sort(byDate);
+  // Same day: the later premiere first (two on one day, 2026-12-23), then the order of the episode list, as on the website
+  const at = x => { const p = x.prem || (x.free && x.free.prem); return p ? p.at : 0; };
+  const pos = x => x._i == null ? 1e6 : x._i;
+  const byDate = (a, b) => (b.date || '').localeCompare(a.date || '') || at(b) - at(a) || pos(a) - pos(b) || a.title.localeCompare(b.title);
   S.lib = { free, plus, plusByFree, bySlug, byDate };
+  applyPrems();
+}
+// ------------------------------------------------------------ premieres (2026-12-22)
+// Chance, on a day with two premieres: the top of Home "makes it look like they could already watch Santa and skips
+// Charlie which they could watch". An episode's page and data go up before its YouTube premiere, so until it starts the
+// free episode is held: never the hero at the top of Home, no Listen button, and its page keeps chapters, themes and
+// quotes back, as the website's does. Home shows a Coming up card for it. A member's full version is never held, and its
+// free twin's premiere is not shown to members. From the start the episode is a normal one, marked Live now until it ends.
+// Start times: innerverse-data youtube-premieres.json, plus the website's own list of held pages (HOLDS) in case the
+// first has not caught up yet. The last known list is kept for a launch with no connection.
+let PREMS = [], premsAt = 0;
+const PREM_UNKNOWN = 3 * 3600000; // Live now lasts this long when the video's length is not known
+async function loadPrems() {
+  premsAt = Date.now();
+  const [y, h] = await Promise.all([DATA + 'youtube-premieres.json', HOLDS].map(u => cacheFetch(u).catch(() => null)));
+  const was = load('iva_prems', true) || {};
+  const yt = y ? (y.premieres || []) : (was.yt || []), holds = h || was.holds || {};
+  store('iva_prems', { yt, holds });
+  PREMS = yt.map(p => ({ slug: p.slug || '', title: p.title || '', url: p.url || '', thumb: p.thumb || '', at: Date.parse(p.at), end: Date.parse(p.at) + (p.minutes ? p.minutes * 60000 : PREM_UNKNOWN) }));
+  for (const slug in holds) {
+    const at = Date.parse((holds[slug] || {}).at);
+    if (!PREMS.some(p => p.slug === slug || (!p.slug && p.at === at))) PREMS.push({ slug, title: '', url: '', thumb: '', at, end: at + PREM_UNKNOWN });
+  }
+  PREMS = PREMS.filter(p => p.at).sort((a, b) => a.at - b.at);
+}
+// ties each premiere to its free episode, dates that episode by its premiere day (Central), and sorts the lists again
+function applyPrems() {
+  const L = S.lib; if (!L) return;
+  for (const f of L.free) { if (f._date == null) f._date = f.date; f.date = f._date; f.prem = null; }
+  for (const p of PREMS) {
+    const full = norm(p.title), head = norm(p.title.split(' | ')[0]);
+    p.it = L.bySlug['e:' + p.slug] || (full && L.free.find(f => f._t === full || f._t === head)) || null;
+    if (p.it) { p.it.prem = p; p.it.date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(p.at)); }
+  }
+  L.free.sort(L.byDate); L.plus.sort(L.byDate); L._member = null;
   sortSongs();
 }
+function premState(p) { const n = Date.now(); return !p ? '' : n < p.at ? 'soon' : n < p.end ? 'live' : ''; }
+function held(it) { return !!it && it.kind === 'free' && premState(it.prem) === 'soon'; }
+// "Premieres tomorrow at 2:00 PM CT", on this phone's own clock
+function premLine(p, bare) {
+  const d = new Date(p.at), days = Math.round((new Date(d).setHours(12, 0, 0, 0) - new Date().setHours(12, 0, 0, 0)) / 864e5);
+  const day = days === 0 ? 'today' : days === 1 ? 'tomorrow' : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  let t; try { t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'shortGeneric' }); } catch (e) { t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); }
+  t = t.replace(/\s/g, '\u00a0'); // the time never breaks across lines
+  return bare ? day.charAt(0).toUpperCase() + day.slice(1) + ' at ' + t : 'Premieres ' + day + ' at ' + t;
+}
+// the premieres this person has something to wait for: not a member's own full episode's free twin
+function premsShown() { return PREMS.filter(p => premState(p) && !(S.member && p.it && p.it.plus)); }
+function premCards(top) {
+  const xs = premsShown().filter(p => p.it ? p.it !== top : p.url && p.title); if (!xs.length) return '';
+  const card = p => {
+    const live = premState(p) === 'live', it = p.it;
+    return `<a class="premc" ${it ? `href="${epHref(it)}"` : `href="${esc(p.url)}" target="_blank" rel="noopener"`}><img class="art" src="${esc(it ? img(it.thumb, 500) : p.thumb)}" alt=""><div class="pi"><div class="${live ? 'livetxt' : 'premline'}">${live ? '<i class="premdot"></i>Live now on YouTube' : esc(premLine(p, true))}</div><div class="t">${esc(it ? it.title : p.title.split(' | ')[0])}</div></div></a>`;
+  };
+  return `<div class="eyebrow" style="margin-top:22px">${xs.every(p => premState(p) === 'live') ? 'Live now' : 'Coming up'}</div>${xs.map(card).join('')}`;
+}
+// the clock moves on while the app is open: redraw when a premiere starts, ends, or its day turns to tomorrow or today
+let premSig = '';
+function premSigNow() { return premsShown().map(p => [p.slug, p.at, premState(p), premLine(p)].join()).join('|'); }
+function premTick() {
+  if (!S.lib || document.visibilityState === 'hidden') return;
+  const now = premSigNow();
+  if (now !== premSig) { premSig = now; refreshLibViews(); if (S.show !== '__saved' && S.show !== '__unwatched') renderSearch(true); }
+  const E = EPV; if (!E || E.plus) return;
+  const st = premState(E.it.prem);
+  if (st === E.prem) return;
+  if (E.prem === 'soon') { // it has started: draw the whole page, unless that would stop a video or a note being typed
+    if (videoPlaying() || document.activeElement === $('#myNote')) return;
+    delete S.files[E.it.file]; delete FILEREQ[E.it.file]; // the audio is added to the file around the premiere
+    epShown = ''; route();
+  } else { E.prem = st; const x = $('#epPrem'); if (x) x.remove(); }
+}
+setInterval(premTick, 15000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !S.lib) return;
+  if (Date.now() - premsAt > 10 * 60000) loadPrems().then(() => { applyPrems(); premTick(); }); else premTick();
+});
 // what this visitor browses: members see the full episodes, and the free copy of any episode that has one disappears
 function library() {
   if (!S.lib) return [];
@@ -1998,7 +2092,7 @@ function progBar(it) { const p = PROG[it.key]; return p && p.d ? `<div class="ba
 function tile(it) {
   const mk = mineMark(it);
   const w = isWatched(it);
-  return `<a class="tile${w ? ' seen' : ''}" href="${epHref(it)}">${mk ? `<span class="mine" aria-label="In your library">${mk}</span>` : ''}${w ? `<span class="seenmk">${I.check(13)} Watched</span>` : ''}<img class="art" loading="lazy" src="${esc(img(it.thumb, 500))}" alt=""><div class="t">${esc(it.title)}</div><div class="m">${meta(it)}</div>${progBar(it)}</a>`;
+  return `<a class="tile${w ? ' seen' : ''}" href="${epHref(it)}">${mk ? `<span class="mine" aria-label="In your library">${mk}</span>` : ''}${w ? `<span class="seenmk">${I.check(13)} Watched</span>` : ''}<img class="art" loading="lazy" src="${esc(img(it.thumb, 500))}" alt=""><div class="t">${esc(it.title)}</div>${held(it) ? `<div class="m premline">${esc(premLine(it.prem))}</div>` : `<div class="m">${meta(it)}</div>`}${progBar(it)}</a>`;
 }
 function rowEp(it, why) {
   let plusMark = '';
@@ -2008,7 +2102,7 @@ function rowEp(it, why) {
   }
   const w = isWatched(it);
   return `<a class="rowep${w ? ' seen' : ''}" href="${epHref(it)}"><div class="artc">${w ? `<span class="seenmk">${I.check(12)} Watched</span>` : ''}<img class="art" loading="lazy" src="${esc(img(it.thumb, 300))}" alt="">${it.date ? `<div class="d">${esc(fmtDate(it.date))}</div>` : ''}</div>
-    <div class="info"><div class="k">${meta(it)}${mineMark(it) ? `<span class="mine" aria-label="In your library">${mineMark(it)}</span>` : ''}</div><div class="t">${esc(it.title)}</div>${it.topicLine ? `<div class="l">${esc(it.topicLine)}</div>` : ''}${plusMark}${why ? `<div class="why">${esc(why)}</div>` : ''}</div></a>`;
+    <div class="info"><div class="k">${meta(it)}${mineMark(it) ? `<span class="mine" aria-label="In your library">${mineMark(it)}</span>` : ''}</div><div class="t">${esc(it.title)}</div>${it.topicLine ? `<div class="l">${esc(it.topicLine)}</div>` : ''}${held(it) ? `<div class="ext"><span>${esc(premLine(it.prem))}</span></div>` : ''}${plusMark}${why ? `<div class="why">${esc(why)}</div>` : ''}</div></a>`;
 }
 function headerBrand() {
   return `<a class="brandmark" href="#/"><img src="${S.member ? PLUS_LOGO : LOGO}" alt=""><span class="word">InnerVerse</span>${S.member ? '<span class="plus">PLUS+</span>' : ''}</a>`;
@@ -2122,17 +2216,20 @@ function renderHome() {
   const v = $('#home');
   if (!S.lib) { v.innerHTML = `<header class="hdr"><div class="row">${headerBrand()}</div></header><div class="loading"><div class="spin"></div></div>`; return; }
   const lib = library();
-  const latest = lib[0];
+  const latest = lib.find(x => !held(x)); // the newest one that can be played now
+  const live = latest && latest.kind === 'free' && premState(latest.prem) === 'live';
+  premSig = premSigNow();
   const cont = Object.entries(PROG).filter(([k, p]) => p.t > 60 && S.lib.bySlug[k]).sort((a, b) => b[1].at - a[1].at).map(([k]) => pick(S.lib.bySlug[k])).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 10);
   const firsts = FIRST_EPISODES.map(s => pick(S.lib.bySlug['e:' + s] || S.lib.bySlug['p:' + s])).filter(Boolean);
   const byShow = sh => sh === 'Vibe Rant' ? vibeShuffle(lib) : lib.filter(x => x.shows.includes(sh)).slice(0, 10);
   const showRow = sh => { const xs = byShow(sh); if (!xs.length) return ''; return `<div class="sec showsec" data-show="${esc(sh)}"><div class="sechead">${showHead(sh)}<a href="#/search?show=${encodeURIComponent(sh)}">See all</a></div><div class="hscroll">${xs.map(tile).join('')}</div></div>`; };
   v.innerHTML = `<header class="hdr"><div class="row">${headerBrand()}<span class="sp"></span>${S.member ? '' : '<button class="btn line" data-act="login" style="min-height:36px;padding:0 14px;font-size:14px">Log in</button>'}</div></header>
   <div class="wrap">
-    ${latest ? `<div class="eyebrow" style="margin-top:8px">${S.member ? 'Newest full episode' : 'Newest episode'}</div>
+    ${latest ? `<div class="eyebrow" style="margin-top:8px">${live ? '<i class="premdot"></i>Live now' : S.member ? 'Newest full episode' : 'Newest episode'}</div>
     <div class="hero"><a href="${epHref(latest)}"><img class="art" src="${esc(img(latest.thumb, 750))}" alt=""></a>
       <div class="body"><div class="muted small">${meta(latest)} · ${esc(fmtDate(latest.date))}</div><a href="${epHref(latest)}" class="t" style="display:block">${esc(latest.title)}</a>${latest.topicLine ? `<div class="muted small">${esc(latest.topicLine)}</div>` : ''}
-      <div class="acts"><button class="btn${S.member ? ' gold' : ''}" data-play="${esc(latest.key)}">${I.play(18)} Listen</button><a class="btn line" href="${epHref(latest)}">Open episode</a></div></div></div>` : ''}
+      ${live ? `<div class="acts"><a class="btn${S.member ? ' gold' : ''}" href="${epHref(latest)}">${I.play(18)} Watch the premiere</a></div>` : `<div class="acts"><button class="btn${S.member ? ' gold' : ''}" data-play="${esc(latest.key)}">${I.play(18)} Listen</button><a class="btn line" href="${epHref(latest)}">Open episode</a></div>`}</div></div>` : ''}
+    ${premCards(latest)}
     ${cont.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Continue listening</h2></div><div class="hscroll">${cont.map(tile).join('')}</div></div>` : ''}
     ${(() => { const sv = savedList(); return sv.length ? `<div class="sec"><div class="sechead"><h2 class="h2">My library</h2><a href="#/library">See all</a></div><div class="hscroll">${sv.slice(0, 12).map(tile).join('')}</div></div>` : ''; })()}
     ${reelsRow()}
@@ -2140,7 +2237,7 @@ function renderHome() {
     ${S.member ? '' : `<div class="sec">${plusPitch(true)}</div>`}
     ${songsRow()}
     ${tuneHomeCard()}
-    ${S.member ? (() => { const un = library().filter(x => !isWatched(x)).slice(0, 12); return un.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Not watched yet</h2><a href="#/search?show=__unwatched">See all</a></div><div class="hscroll">${un.map(tile).join('')}</div></div>` : ''; })()
+    ${S.member ? (() => { const un = library().filter(x => !isWatched(x) && !held(x)).slice(0, 12); return un.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Not watched yet</h2><a href="#/search?show=__unwatched">See all</a></div><div class="hscroll">${un.map(tile).join('')}</div></div>` : ''; })()
       : firsts.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Good first episodes</h2></div><div class="hscroll">${firsts.map(tile).join('')}</div></div>` : ''}
     ${['InnerVerse', 'Inner Whirled', 'Vibe Rant', 'Astro-Herbalism'].map(showRow).join('')}
   </div>`;
@@ -2764,7 +2861,10 @@ function buildEp(kind, it, rec) {
   }
   chapters = chapters.filter(c => c && typeof c.seek === 'number' && c.title).sort((a, b) => a.seek - b.seek);
   const guests = (f.Guests || []).map(id => guestsById[id]).filter(Boolean);
+  const prem = plus ? '' : premState(it.prem);
+  if (prem === 'soon') { audio = null; chapters = []; themes = []; quotes = []; locked = []; } // nothing from inside the episode before its premiere
   return {
+    prem,
     kind, plus, it, f, key: (plus ? 'p:' : 'e:') + it.slug, slug: it.slug,
     title: (plus ? f.Title : f.Title) || it.title, thumb: (plus ? it.thumb : (f['Thumbnail URL'] || it.thumb)) || it.thumb,
     show: (f['Show Categories'] || it.shows || []).map(showName)[0] || '', num: f['Episode Number'], date: f['Publish Date'] || it.date,
@@ -2881,7 +2981,8 @@ function renderEpisode() {
   E.mode = mode;
   const crumb = [`<b>${E.plus ? 'PLUS+' : 'PODCAST'}</b>`];
   if (E.show) crumb.push(esc(E.show.toUpperCase()));
-  const tail = [E.num ? 'EPISODE ' + esc(E.num) : '', esc(fmtDate(E.date)), esc(E.duration)].filter(Boolean).join(' · ');
+  const soon = E.prem === 'soon', P0 = E.prem ? E.it.prem : null;
+  const tail = [E.num ? 'EPISODE ' + esc(E.num) : '', soon ? '' : esc(fmtDate(E.date)), esc(E.duration)].filter(Boolean).join(' · ');
   const more = (!E.plus && E.plusDuration && E.duration) ? Math.max(0, durMin(E.plusDuration) - durMin(E.duration)) : 0;
   const freePlus = !E.plus && E.plusSlug;
   const related = relatedTo(E.it).slice(0, 6);
@@ -2891,8 +2992,10 @@ function renderEpisode() {
     ${hasVideo && (hasAudio || NEED_VFULL) ? `<div class="mrow">${hasAudio ? `<div class="toggle" role="tablist"><button data-mode="watch" class="${mode === 'watch' ? 'on' : ''}">${I.video(18)} Watch</button><button data-mode="listen" class="${mode === 'listen' ? 'on' : ''}">${I.head(18)} Listen</button></div>` : ''}${NEED_VFULL ? `<button type="button" class="vfbtn" id="vfBtn" aria-pressed="false"${mode === 'watch' ? '' : ' hidden'}>Full screen</button>` : ''}</div>` : ''}
     <div id="listenBox"></div>
     <div class="crumb">${crumb.join(' / ')}${tail ? ' · ' + tail : ''}</div>
+    ${P0 ? `<div class="prempill" id="epPrem">${soon ? `<span class="premline">${esc(premLine(P0))}</span>` : '<span class="livetxt"><i class="premdot"></i>Live now, premiering on YouTube</span>'}</div>` : ''}
     <h1 class="title">${esc(E.title)}</h1>
-    <button type="button" class="watchbtn" id="epWatched"></button>
+    <button type="button" class="watchbtn" id="epWatched"${soon ? ' hidden' : ''}></button>
+    ${soon ? `<div class="card" style="margin:6px 0 16px"><div class="eyebrow" style="color:var(--gold)">Before the premiere</div><p style="margin-top:6px">The episode plays here when it premieres. Its chapters, themes and quotes open then too.</p>${P0.url || E.video ? `<div class="acts"><a class="btn line" style="--accent:var(--gold)" href="${esc(P0.url || E.video)}" target="_blank" rel="noopener">Get a reminder on YouTube</a></div>` : ''}</div>` : ''}
     <div class="desc">${E.intro.map(p => `<p>${esc(p)}</p>`).join('')}</div>
     ${songCard(E.freeSlug || E.slug)}
     <div class="acc${(libGet(E.it) || {}).note ? ' open' : ''}" id="noteAcc"><button>My notes ${I.down(22)}</button><div class="in">
@@ -2901,7 +3004,7 @@ function renderEpisode() {
     </div></div>
     ${S.member ? `<div class="card" style="margin-top:6px"><div class="eyebrow" style="color:var(--gold)">Inner Circle</div><h3>Talk about this episode</h3><p>Share what stood out with fellow members in this episode's own room.</p><div class="acts"><button class="btn line" id="epRoom" style="--accent:var(--gold)">${I.chat(18)} Join the conversation</button></div></div>` : ''}
     ${E.notes ? `<div class="card" style="margin-top:6px"><div class="eyebrow" style="color:var(--gold)">Members' show notes</div><p style="margin-top:6px">The full research notes for this episode, as a document.</p><button class="btn gold" id="notesBtn">${I.doc(18)} Download the show notes</button><p class="note" id="notesMsg"></p></div>` : ''}
-    ${freePlus && !S.member ? `<div class="card goldline" style="margin-top:6px"><div class="eyebrow" style="color:var(--gold)">Plus+ full episode</div><h3>${more ? `There are ${more} more minutes of this conversation.` : 'There is more to this conversation.'}</h3><p>Members hear the whole thing${E.plusDuration ? ', ' + esc(E.plusDuration) + ' in all' : ''}, uncut and ad free.</p><div class="acts"><a class="btn gold" href="${SITE}/plus" target="_blank" rel="noopener">Start your 7-day free trial</a><button class="btn line" data-act="login" style="--accent:var(--gold)">Log in</button></div></div>` : ''}
+    ${freePlus && !S.member ? `<div class="card goldline" style="margin-top:6px"><div class="eyebrow" style="color:var(--gold)">Plus+ full episode</div><h3>${soon ? 'Members can watch the full episode right now.' : more ? `There are ${more} more minutes of this conversation.` : 'There is more to this conversation.'}</h3><p>Members hear the whole thing${E.plusDuration ? ', ' + esc(E.plusDuration) + ' in all' : ''}, uncut and ad free.</p><div class="acts"><a class="btn gold" href="${SITE}/plus" target="_blank" rel="noopener">Start your 7-day free trial</a><button class="btn line" data-act="login" style="--accent:var(--gold)">Log in</button></div></div>` : ''}
     <div id="epPromo" class="eppromo" hidden></div>
     ${E.chapters.length || E.locked.length ? `<div class="acc open" id="chapAcc"><button>Chapters ${I.down(22)}</button><div class="in" id="chapters">${chaptersHtml()}</div></div>` : ''}
     ${E.themes.length ? `<div class="acc"><button>Core themes ${I.down(22)}</button><div class="in">${E.themes.map(t => `<div class="theme"><h4>${esc(t.title)}${t.m ? '<span class="mtag" title="Plus+ members" aria-label="Plus+ members">+</span>' : ''}</h4><p>${esc(t.body)}</p></div>`).join('')}</div></div>` : ''}
@@ -3201,7 +3304,7 @@ async function playItem(it, at) {
     if (kind === 'p' && !S.member) { go(epHref(it)); return; }
     const rec = await episodeFile(it.file);
     const E = buildEp(kind, it, rec);
-    if (!E.audio) { go(epHref(it)); return; }
+    if (!E.audio) { go(epHref(it)); return; } // no audio yet, or held until its premiere
     playEpisode(E, at == null ? null : at);
   } catch (e) { go(epHref(it)); }
 }
