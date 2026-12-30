@@ -1,5 +1,5 @@
 {
-  "about": "Original songs made for InnerVerse episodes. The app orders songs by their episode's release date, newest first, and keeps one episode's songs in the order listed here (track order); keep this file in the same order so it reads the way the app shows it. id names the song (and its files and share page, songs/<id>/); episode is the episode's FREE slug (the /episodes/<slug> address); art is the square cover's address on images.innerversepodcast.com (copied there first), a square image in this folder, or empty to fall back to the episode's thumbnail. After any change here, run: python3 songs/build.py Two optional fields: featured (true on the one song shown at the top of the Music page on the website and in the app; keep it on one song at a time) and lyrics (a list of lines, each {t: the second it starts, l: the words as Chance wrote them, p: 1 when it starts a new verse, e: the second the singing stops, only before a long instrumental}); a song with lyrics shows them while it plays, the current line lit. slug is the song's address (the share page songs/<slug>/ and the website's /music?song=<slug>): the title alone, lowercase with hyphens, no episode or guest name (Chance, 2026-11-29); it must be unique. id stays as it is for good (it keys hearts, the mp3 file and the lock screen cover at songs/<id>/cover.jpg), and an old songs/<id>/ address forwards to the slug page, and so does each name in oldSlugs (an address used before a title change). featured may also be a number: two or more featured songs take turns a day at a time (Central time) in that order, the first on featuredStart (2026-12-07: Saturnalia Caroling, then Electric Oceans). href (optional) is the song's episode page when it is not /episodes/<episode>, such as a members-only /plus page.",
+  "about": "Original songs made for InnerVerse episodes. The app orders songs by their episode's release date, newest first, and keeps one episode's songs in the order listed here (track order); keep this file in the same order so it reads the way the app shows it. id names the song (and its files and share page, songs/<id>/); episode is the episode's FREE slug (the /episodes/<slug> address); art is the square cover's address on images.innerversepodcast.com (copied there first), a square image in this folder, or empty to fall back to the episode's thumbnail. After any change here, run: python3 songs/build.py Two optional fields: featured (true on the one song shown at the top of the Music page on the website and in the app; keep it on one song at a time) and lyrics (a list of lines, each {t: the second it starts, l: the words as Chance wrote them, p: 1 when it starts a new verse, e: the second the singing stops, only before a long instrumental}); a song with lyrics shows them while it plays, the current line lit. slug is the song's address (the share page songs/<slug>/ and the website's /music?song=<slug>): the title alone, lowercase with hyphens, no episode or guest name (Chance, 2026-11-29); it must be unique. id stays as it is for good (it keys hearts, the mp3 file and the lock screen cover at songs/<id>/cover.jpg), and an old songs/<id>/ address forwards to the slug page, and so does each name in oldSlugs (an address used before a title change). featured may also be a number: two or more featured songs take turns a day at a time (Central time) in that order, the first on featuredStart (2026-12-07: Saturnalia Caroling, then Electric Oceans). href (optional) is the song's episode page when it is not /episodes/<episode>, such as a members-only /plus page. date (optional, YYYY-MM-DD) is the song's own date, used for its place and the date shown instead of its episode's air date (2026-12-30: Saturnalia Caroling carries the Santa documentary's air date).",
   "songs": [
     {
       "id": "charlie-robinson-octopus-population-control-theyre-trying-to-kill-everybody",
@@ -22,6 +22,142 @@
       "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-charlie-robinson-octopus-population-control/eugenics-never-ended-square/orig.jpg",
       "seconds": 180,
       "added": "2026-12-23"
+    },
+    {
+      "id": "inner-circle-12-saturnalia-crossing",
+      "slug": "saturnalia-caroling",
+      "oldSlugs": [
+        "saturnalia-crossing"
+      ],
+      "episode": "inner-circle-12",
+      "episodeTitle": "How the Old Gods Became Santa",
+      "title": "Saturnalia Caroling",
+      "file": "inner-circle-12-saturnalia-crossing.mp3",
+      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-12/inner-circle-12-square/orig.jpg",
+      "seconds": 74,
+      "added": "2025-12-23",
+      "date": "2026-12-23",
+      "href": "/plus/inner-circle-12",
+      "featured": 1,
+      "lyrics": [
+        {
+          "t": 0.0,
+          "l": "He lives at the north pole"
+        },
+        {
+          "t": 2.0,
+          "l": "with all the elves and sprites"
+        },
+        {
+          "t": 5.2,
+          "l": "He's checking his big list,"
+        },
+        {
+          "t": 7.72,
+          "l": "are you in his book of life?"
+        },
+        {
+          "t": 9.88,
+          "l": "You'd better watch out,"
+        },
+        {
+          "t": 11.08,
+          "l": "and you better not cry"
+        },
+        {
+          "t": 12.26,
+          "l": "cuz he's coming back,"
+        },
+        {
+          "t": 13.46,
+          "l": "the old god of time"
+        },
+        {
+          "t": 15.68,
+          "l": "He comes around once a year",
+          "p": 1
+        },
+        {
+          "t": 19.78,
+          "l": "He used to judge your soul"
+        },
+        {
+          "t": 22.16,
+          "l": "The wild hunter we used to fear"
+        },
+        {
+          "t": 24.22,
+          "l": "but now he just leaves coal"
+        },
+        {
+          "t": 28.6,
+          "l": "He's a jolly old winter goat",
+          "p": 1
+        },
+        {
+          "t": 30.74,
+          "l": "there's a twinkle in his eye"
+        },
+        {
+          "t": 33.32,
+          "l": "Same old job, new red coat"
+        },
+        {
+          "t": 36.2,
+          "l": "he's bringing a surprise"
+        },
+        {
+          "t": 38.42,
+          "l": "at Christmas time he dies"
+        },
+        {
+          "t": 40.74,
+          "l": "as the sun can barely rise"
+        },
+        {
+          "t": 43.22,
+          "l": "but then he's born again"
+        },
+        {
+          "t": 45.2,
+          "l": "and the new year can begin"
+        },
+        {
+          "t": 50.4,
+          "l": "He comes around once a year",
+          "p": 1
+        },
+        {
+          "t": 53.06,
+          "l": "He used to judge your soul"
+        },
+        {
+          "t": 54.94,
+          "l": "The all father we used to fear"
+        },
+        {
+          "t": 57.9,
+          "l": "but now he just leaves coal."
+        },
+        {
+          "t": 60.42,
+          "l": "He comes around once a year",
+          "p": 1
+        },
+        {
+          "t": 62.7,
+          "l": "He used to judge your soul"
+        },
+        {
+          "t": 64.5,
+          "l": "The all father we used to fear"
+        },
+        {
+          "t": 67.4,
+          "l": "but now he just leaves coal.",
+          "e": 72.0
+        }
+      ]
     },
     {
       "id": "astroherbalism-sagittarius-the-singing-bow",
@@ -694,141 +830,6 @@
       "seconds": 320,
       "added": "2026-01-27",
       "href": "/plus/inner-circle-13"
-    },
-    {
-      "id": "inner-circle-12-saturnalia-crossing",
-      "slug": "saturnalia-caroling",
-      "oldSlugs": [
-        "saturnalia-crossing"
-      ],
-      "episode": "inner-circle-12",
-      "episodeTitle": "How the Old Gods Became Santa",
-      "title": "Saturnalia Caroling",
-      "file": "inner-circle-12-saturnalia-crossing.mp3",
-      "art": "https://images.innerversepodcast.com/sq/chance-garton-innerverse-site-main-data-images-incoming-inner-circle-12/inner-circle-12-square/orig.jpg",
-      "seconds": 74,
-      "added": "2025-12-23",
-      "href": "/plus/inner-circle-12",
-      "featured": 1,
-      "lyrics": [
-        {
-          "t": 0.0,
-          "l": "He lives at the north pole"
-        },
-        {
-          "t": 2.0,
-          "l": "with all the elves and sprites"
-        },
-        {
-          "t": 5.2,
-          "l": "He's checking his big list,"
-        },
-        {
-          "t": 7.72,
-          "l": "are you in his book of life?"
-        },
-        {
-          "t": 9.88,
-          "l": "You'd better watch out,"
-        },
-        {
-          "t": 11.08,
-          "l": "and you better not cry"
-        },
-        {
-          "t": 12.26,
-          "l": "cuz he's coming back,"
-        },
-        {
-          "t": 13.46,
-          "l": "the old god of time"
-        },
-        {
-          "t": 15.68,
-          "l": "He comes around once a year",
-          "p": 1
-        },
-        {
-          "t": 19.78,
-          "l": "He used to judge your soul"
-        },
-        {
-          "t": 22.16,
-          "l": "The wild hunter we used to fear"
-        },
-        {
-          "t": 24.22,
-          "l": "but now he just leaves coal"
-        },
-        {
-          "t": 28.6,
-          "l": "He's a jolly old winter goat",
-          "p": 1
-        },
-        {
-          "t": 30.74,
-          "l": "there's a twinkle in his eye"
-        },
-        {
-          "t": 33.32,
-          "l": "Same old job, new red coat"
-        },
-        {
-          "t": 36.2,
-          "l": "he's bringing a surprise"
-        },
-        {
-          "t": 38.42,
-          "l": "at Christmas time he dies"
-        },
-        {
-          "t": 40.74,
-          "l": "as the sun can barely rise"
-        },
-        {
-          "t": 43.22,
-          "l": "but then he's born again"
-        },
-        {
-          "t": 45.2,
-          "l": "and the new year can begin"
-        },
-        {
-          "t": 50.4,
-          "l": "He comes around once a year",
-          "p": 1
-        },
-        {
-          "t": 53.06,
-          "l": "He used to judge your soul"
-        },
-        {
-          "t": 54.94,
-          "l": "The all father we used to fear"
-        },
-        {
-          "t": 57.9,
-          "l": "but now he just leaves coal."
-        },
-        {
-          "t": 60.42,
-          "l": "He comes around once a year",
-          "p": 1
-        },
-        {
-          "t": 62.7,
-          "l": "He used to judge your soul"
-        },
-        {
-          "t": 64.5,
-          "l": "The all father we used to fear"
-        },
-        {
-          "t": 67.4,
-          "l": "but now he just leaves coal.",
-          "e": 72.0
-        }
-      ]
     },
     {
       "id": "inner-circle-12-the-mythic-office",
