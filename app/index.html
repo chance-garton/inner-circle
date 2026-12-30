@@ -839,7 +839,7 @@ html.reelon{overflow:hidden}
 <script>
 (function(){
 'use strict';
-const VERSION = '2026-12-22a';
+const VERSION = '2026-12-30a';
 const AUTH = 'https://innerverse-plus.chance-5da.workers.dev';
 const CIRCLE_API = 'https://innerverse-circle.chance-5da.workers.dev';
 const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/main/';
@@ -1243,8 +1243,9 @@ async function loadSongs() {
   } catch (e) { SONGLIST = []; }
 }
 // newest episode first, by the episode's release date (Chance, 2026-10-19); an episode's own songs keep their track order
-// a song's date is its episode's air date (Chance, 2026-10-26: "date of episode of origin"), the day it was added only as a fallback
-function songDate(s) { return ((S.lib && (S.lib.bySlug['e:' + s.episode] || S.lib.bySlug['p:' + s.episode])) || {}).date || s.added || ''; }
+// a song's date is its episode's air date (Chance, 2026-10-26: "date of episode of origin"), the day it was added only as a fallback;
+// a song's own "date" in songs.json wins over both (Chance, 2026-12-30: Saturnalia Caroling carries the Santa documentary's air date)
+function songDate(s) { return s.date || ((S.lib && (S.lib.bySlug['e:' + s.episode] || S.lib.bySlug['p:' + s.episode])) || {}).date || s.added || ''; }
 function sortSongs() {
   const d = songDate;
   SONGLIST = SONGLIST.map((s, i) => [s, i]).sort((a, b) => d(b[0]).localeCompare(d(a[0])) || a[1] - b[1]).map(x => x[0]);
