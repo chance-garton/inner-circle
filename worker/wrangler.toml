@@ -15,7 +15,7 @@ AUTH_URL = "https://innerverse-plus.chance-5da.workers.dev"
 # Local testing only: lets "dev." tokens sign in. Must stay "0" when deployed.
 DEV_AUTH = "0"
 # Sites allowed to talk to this Worker (the page lives on GitHub Pages).
-ALLOWED_ORIGINS = "https://circle.innerversepodcast.com,https://www.innerversepodcast.com,https://innerverse-members.chance-5da.workers.dev"
+ALLOWED_ORIGINS = "https://circle.innerversepodcast.com,https://www.innerversepodcast.com,https://innerverse-members.chance-5da.workers.dev,https://members.innerversepodcast.com"
 # Super Chat (2026-11-09). The publishable key is public by design; the secret key and the
 # webhook signing secret are Worker secrets set in the dashboard, never here.
 STRIPE_PUBLISHABLE_KEY = "pk_live_cmpv6GbhX2L8cuo2SvVumGpV"
