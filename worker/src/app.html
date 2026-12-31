@@ -214,8 +214,16 @@ html.iv-plus-member #iv-nav.iv-nav-v2 .iv-nav-join { display: none !important; }
 .fhelp{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.45}
 .chip{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(233,238,246,0.2);font-size:13px;font-weight:700;white-space:nowrap}
 .chip.on{border-color:rgba(216,170,60,0.85);background:rgba(216,170,60,0.14)}
-.sym{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#0A0F1C;flex:none}
-.sym.on{box-shadow:0 0 0 2px var(--ground),0 0 0 4px var(--gold)}
+.symhead{font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 4px}
+.symgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:0 -4px}
+.sym{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--c)}
+.sym:hover{background:rgba(233,238,246,0.08)}
+.sym.on{background:var(--c);color:#0A0F1C;box-shadow:0 0 0 2px var(--ground),0 0 0 4px var(--gold)}
+.lkrow{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px;color:var(--muted)}.lkrow>svg{flex:none;margin-top:13px}
+.lkrow .finput{height:46px;padding-right:44px;color:var(--ink)}.lkrow>div{position:relative;flex:1;min-width:0}.lkrow .ibtn{position:absolute;right:3px;top:3px}
+.lkrow.err .finput{border-color:var(--danger)}.lkerr{color:var(--danger);font-size:12.5px;line-height:1.45;margin-top:5px}
+.lkadd{display:flex;flex-wrap:wrap;gap:6px}.lkadd .chip{gap:7px;min-height:36px}.lkadd .chip:hover{border-color:rgba(216,170,60,0.65)}
+.plinks{display:flex;flex-wrap:wrap;gap:8px}.plinks a{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(233,238,246,0.24);display:flex;align-items:center;justify-content:center;color:var(--ink)}.plinks a:hover{border-color:var(--gold);color:var(--gold)}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .suggest{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
 .suggest button{display:flex;gap:10px;align-items:center;width:100%;padding:8px 10px;font-size:13.5px;font-weight:600;line-height:1.35;border-top:1px solid var(--line)}
@@ -881,7 +889,6 @@ const DATA = 'https://raw.githubusercontent.com/chance-garton/innerverse-data/ma
 const LOGO = 'https://images.innerversepodcast.com/sq/9a710a85-f780-4b67-a4c7-2b45690b6006/2025-electric-logo-2026/w300.webp';
 const PLUS_LOGO = 'https://images.innerversepodcast.com/sq/c3607ade-e087-4b27-af0f-e0913f4dc3d0/plus-asset/w300.webp';
 const INTERESTS = ['Astrotheology','Mythology','Symbolism','Etymology','Tarot','Astrology','Gnosticism','Esoteric philosophy','Consciousness','Herbalism','Biofield','Sound healing','Terrain biology','Holistic health','Hidden history','Tartaria'];
-const SYM_COLORS = {sun:'#D8AA3C',moon:'#A596F5',eye:'#8FB5F0',star:'#8FB8A8',triangle:'#D49A7C',leaf:'#E9EEF6'};
 const MONO_COLORS = ['#8FB8A8','#A596F5','#8FB5F0','#D49A7C','#D8AA3C','#C9B6E4'];
 const RULES = [
   ['Be kind, be curious.','You can debate ideas, but no ad hominem.'],
@@ -1001,13 +1008,115 @@ function rankEmoji(list, q) {
   const strong = scored.some(o => o.t < 9);
   return scored.filter(o => !strong || o.t < 9).sort((a, b) => a.t - b.t || a.i - b.i).map(o => o.x);
 }
-const SYMS = {
-  sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
-  moon:'<path d="M15 3.5a8.5 8.5 0 1 0 5.5 13.6A7 7 0 0 1 15 3.5z"/>',
-  eye:R.eye[1], star:R.spark[1],
-  triangle:'<path d="M12 4 20.5 19h-17z"/>',
-  leaf:'<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19 13 11"/>'
+// The pictures a member can pick, in the groups the profile screen shows (zodiac and alchemy added 2026-12-31).
+// Name, colour, drawing. The names are kept in step with SYMBOLS in worker.js (build-page.py checks), and the
+// Plus+ account page draws the same set (innerverse-members, src/symbols.js). Zodiac colours run as one
+// spectrum, as on the Biofield Anatomy map.
+const SYMBOL_SET = [
+  ['Zodiac', {
+    aries: ['Aries', '#FF7A6B', '<path d="M12 21V9.5"/><path d="M12 9.5C12 5.5 10 3 7.3 3 5.3 3 3.8 4.5 3.8 6.5c0 1.8 1.2 3.2 2.9 3.2"/><path d="M12 9.5C12 5.5 14 3 16.7 3c2 0 3.5 1.5 3.5 3.5 0 1.8-1.2 3.2-2.9 3.2"/>'],
+    taurus: ['Taurus', '#FF9257', '<circle cx="12" cy="15" r="5.6"/><path d="M4.2 3c1.2 4.2 4.1 6.4 7.8 6.4S18.6 7.2 19.8 3"/>'],
+    gemini: ['Gemini', '#FFAB4D', '<path d="M4.5 4c4.8 2.1 10.2 2.1 15 0"/><path d="M4.5 20c4.8-2.1 10.2-2.1 15 0"/><path d="M9 5.4v13.2"/><path d="M15 5.4v13.2"/>'],
+    cancer: ['Cancer', '#F7C555', '<circle cx="6.6" cy="9.4" r="3"/><path d="M4.4 6.4C6.6 4.8 9.4 4 12.3 4c3.6 0 6.8 1.5 8.7 4"/><circle cx="17.4" cy="14.6" r="3"/><path d="M19.6 17.6C17.4 19.2 14.6 20 11.7 20 8.1 20 4.9 18.5 3 16"/>'],
+    leo: ['Leo', '#F0DE62', '<circle cx="6.8" cy="15.2" r="2.9"/><path d="M9.2 13.6C8.6 11.5 6.6 9.6 6.6 7.2 6.6 4.8 8.6 3 11.2 3s4.7 1.9 4.7 4.4c0 3.6-2.5 6.4-2.5 9.8 0 2.1 1.3 3.6 3.1 3.6 1.5 0 2.6-1 2.9-2.4"/>'],
+    virgo: ['Virgo', '#C2E066', '<path d="M3.5 5c1.4 0 2.4 1.1 2.4 2.9V19"/><path d="M5.9 8c0-1.9 1.1-3 2.4-3s2.4 1.1 2.4 3v11"/><path d="M10.7 8c0-1.9 1.1-3 2.4-3s2.4 1.1 2.4 3v8.4c0 2.7 1.3 4.3 3.6 4.6"/><path d="M15.5 11.8c1.9-1.9 4.9-1.4 4.9 1.2 0 2.8-2.9 5.3-6.6 7.3"/>'],
+    libra: ['Libra', '#5FD08C', '<path d="M3 20h18"/><path d="M3 15.6h5.4c-1.3-1.1-2-2.7-2-4.4A5.6 5.6 0 0 1 12 5.6a5.6 5.6 0 0 1 5.6 5.6c0 1.7-.7 3.3-2 4.4H21"/>'],
+    scorpio: ['Scorpio', '#45C4BD', '<path d="M3 5c1.4 0 2.4 1.1 2.4 2.9V19"/><path d="M5.4 8c0-1.9 1.1-3 2.4-3s2.4 1.1 2.4 3v11"/><path d="M10.2 8c0-1.9 1.1-3 2.4-3S15 6.1 15 8v9c0 1.9 1 3 2.6 3H21"/><path d="M18.6 17.5 21 20l-2.4 2.5"/>'],
+    sagittarius: ['Sagittarius', '#63A4F2', '<path d="M4 20 20 4"/><path d="M11.5 4H20v8.5"/><path d="M6.2 10.2l7.6 7.6"/>'],
+    capricorn: ['Capricorn', '#8A90F0', '<path d="M3.5 5c1.7 0 2.9 1.4 3.4 3.8L9 18.5c.3-5.5 1.2-12.3 4.2-12.3 2.3 0 3 2.6 3 5.4v3.6"/><circle cx="17.2" cy="17.4" r="2.9"/><path d="M14.3 17.6c-.1 2.3-1.6 3.9-4 3.9"/>'],
+    aquarius: ['Aquarius', '#B084EC', '<path d="M3 10.2l3-2.6 3 2.6 3-2.6 3 2.6 3-2.6 3 2.6"/><path d="M3 16.4l3-2.6 3 2.6 3-2.6 3 2.6 3-2.6 3 2.6"/>'],
+    pisces: ['Pisces', '#EC6AA2', '<path d="M6 3c3.6 3.2 3.6 14.8 0 18"/><path d="M18 3c-3.6 3.2-3.6 14.8 0 18"/><path d="M4.5 12h15"/>'],
+  }],
+  ['Planets and their metals', {
+    gold: ['Sun, gold', '#E3B94F', '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>'],
+    silver: ['Moon, silver', '#CBD5E6', '<path d="M7 3.4a8.8 8.8 0 1 1 0 17.2 11.8 11.8 0 0 0 0-17.2z"/>'],
+    mercury: ['Mercury, quicksilver', '#9CC3D6', '<circle cx="12" cy="10.4" r="4.3"/><path d="M7.2 2.6c.5 2.1 2.4 3.5 4.8 3.5s4.3-1.4 4.8-3.5"/><path d="M12 14.7v6.7"/><path d="M8.7 18.2h6.6"/>'],
+    venus: ['Venus, copper', '#7CC4A2', '<circle cx="12" cy="8.2" r="5.4"/><path d="M12 13.6v7.8"/><path d="M8.2 17.6h7.6"/>'],
+    mars: ['Mars, iron', '#E98774', '<circle cx="9.8" cy="14.2" r="5.8"/><path d="M14 10 20.2 3.8"/><path d="M14.8 3.8h5.4v5.4"/>'],
+    jupiter: ['Jupiter, tin', '#8FA8EC', '<path d="M5 6.4C6 4.3 7.8 3 10 3c2.7 0 4.6 1.9 4.6 4.6 0 4.2-3.8 7.4-9.4 8.6H20"/><path d="M16.8 9.6v11.6"/>'],
+    saturn: ['Saturn, lead', '#A7AEC4', '<path d="M5.6 5.6h7.6"/><path d="M9.2 2.6v15.6"/><path d="M9.2 12.4c1.1-2 2.8-3.1 4.7-3.1 2.4 0 4 1.7 4 4.1 0 3.4-3.3 4.2-3.3 6.4 0 1.1.8 1.8 2.6 1.7"/>'],
+  }],
+  ['Alchemy', {
+    triangle: ['Fire', '#D49A7C', '<path d="M12 4 20.5 19h-17z"/>'],
+    water: ['Water', '#7DB2EA', '<path d="M12 20 3.5 5h17z"/>'],
+    air: ['Air', '#E6DFA6', '<path d="M12 4 20.5 19h-17z"/><path d="M4.6 13h14.8"/>'],
+    earth: ['Earth', '#A3BF7E', '<path d="M12 20 3.5 5h17z"/><path d="M4.6 11h14.8"/>'],
+    sulfur: ['Sulfur', '#EBCB4F', '<path d="M12 2.8 18.6 13.6H5.4z"/><path d="M12 13.6v7.8"/><path d="M8.4 17.6h7.2"/>'],
+    salt: ['Salt', '#DDE3EE', '<circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4"/>'],
+    stone: ['Philosopher\'s stone', '#E07A6A', '<g stroke-width="1.5"><circle cx="12" cy="12" r="9.6"/><path d="M12 2.4 20.3 16.8H3.7z"/><path d="M8.4 9h7.2v7.8H8.4z"/><circle cx="12" cy="13" r="3.1"/></g>'],
+  }],
+  ['More symbols', {
+    sun: ['Sun', '#D8AA3C', '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'],
+    moon: ['Moon', '#A596F5', '<path d="M15 3.5a8.5 8.5 0 1 0 5.5 13.6A7 7 0 0 1 15 3.5z"/>'],
+    eye: ['Eye', '#8FB5F0', '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'],
+    star: ['Star', '#8FB8A8', '<path d="M12 2.5 13.8 10.2 21.5 12 13.8 13.8 12 21.5 10.2 13.8 2.5 12 10.2 10.2z"/>'],
+    leaf: ['Leaf', '#E9EEF6', '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19 13 11"/>'],
+    ouroboros: ['Ouroboros', '#93C47D', '<path d="M18.2 7.2A8 8 0 1 1 7.6 5.6"/><path d="M9 5.5C10.3 3.2 13 1.7 15.9 2.1c2.9.4 4.7 2.7 4.3 5.6-1.5.5-3 .5-4.3-.3-2-1.2-4.3-1.9-6.9-1.9zM16.1 4.1a.95.95 0 1 0 0 1.9.95.95 0 0 0 0-1.9z" fill="currentColor" fill-rule="evenodd" stroke="none"/>'],
+    fork: ['Tuning fork', '#B9C6DA', '<path d="M8 2.6v7.8a4 4 0 0 0 8 0V2.6"/><path d="M12 14.4v7"/>'],
+  }],
+];
+const SYMS = {}, SYM_COLORS = {}, SYM_NAMES = {};
+for (const [, set] of SYMBOL_SET) for (const k in set) [SYM_NAMES[k], SYM_COLORS[k], SYMS[k]] = set[k];
+
+// >>> links: the same text stands in worker.js and app.html, and build-page.py checks that it does
+const LINK_KINDS = {
+  website: { name: 'Website', hint: 'yoursite.com' },
+  instagram: { name: 'Instagram', host: /(^|\.)(instagram\.com|instagr\.am)$/, ok: /^[A-Za-z0-9._]{1,30}$/, base: 'https://www.instagram.com/' },
+  youtube: { name: 'YouTube', host: /(^|\.)youtube\.com$/, ok: /^(@[\p{L}\p{N}._-]{2,60}|(channel|c|user)\/[\w-]{2,60})$/u, base: 'https://www.youtube.com/' },
+  tiktok: { name: 'TikTok', host: /(^|\.)tiktok\.com$/, ok: /^[\w.]{2,24}$/, base: 'https://www.tiktok.com/@' },
+  x: { name: 'X', host: /(^|\.)(x|twitter)\.com$/, ok: /^\w{1,15}$/, base: 'https://x.com/' },
+  facebook: { name: 'Facebook', host: /(^|\.)(facebook|fb)\.com$/, ok: /^([A-Za-z0-9.]{2,60}|share\/[\w-]{5,40})$/, base: 'https://www.facebook.com/' },
+  substack: { name: 'Substack', host: /(^|\.)substack\.com$/, ok: /^(@[\w-]{2,60}|[a-z0-9-]{2,60}\.substack\.com)$/, base: 'https://substack.com/' },
+  telegram: { name: 'Telegram', host: /(^|\.)(t|telegram)\.me$/, ok: /^\w{4,32}$/, base: 'https://t.me/' },
 };
+// Addresses of a post, a video or a group, not of a person.
+const NOT_A_PERSON = /^(p|reel|reels|stories|explore|watch|shorts|playlist|live|feed|results|embed|groups|events|photo|photos|video|videos|status|search|home|intent|hashtag|[a-z]+\.php)$/i;
+// '' when nothing is typed, null when it is not that kind of page, otherwise the part to keep.
+function tidyLink(kind, raw) {
+  const K = LINK_KINDS[kind]; let s = String(raw == null ? '' : raw).trim();
+  if (!K || s.length > 300 || /\s/.test(s)) return null;
+  if (!s) return '';
+  const whole = /^https?:\/\//i.test(s);
+  if (kind === 'website' || whole || K.host.test(s.split('/')[0].toLowerCase())) {
+    let u; try { u = new URL(whole ? s : 'https://' + s); } catch (e) { return null; }
+    if (u.username || u.password || u.port) return null;
+    if (kind === 'website') {
+      if (!/^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(u.hostname)) return null;
+      s = 'https://' + u.hostname + (u.pathname === '/' ? '' : u.pathname) + u.search;
+      return s.length <= 200 ? s : null;
+    }
+    if (!K.host.test(u.hostname)) return null;
+    const p = u.pathname.split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    if (kind === 'substack' && !/^(www\.)?substack\.com$/.test(u.hostname)) s = u.hostname;
+    else if (kind === 'facebook' && p[0] === 'profile.php') s = u.searchParams.get('id') || '';
+    else if (kind === 'facebook' && p[0] === 'people') s = p[2] || '';
+    else if ((kind === 'facebook' && p[0] === 'share') || (kind === 'youtube' && /^(channel|c|user)$/.test(p[0]))) s = p.slice(0, 2).join('/');
+    else s = NOT_A_PERSON.test(p[0] || '') ? '' : p[0] || '';
+    if (!s) return null;
+  }
+  if (kind === 'youtube') { if (!/^@|\//.test(s)) s = '@' + s; }
+  else if (kind === 'substack') { if (!/^@|\.substack\.com$/.test(s)) s = '@' + s; }
+  else s = s.replace(/^@/, '');
+  return K.ok.test(s) ? s : null;
+}
+function linkUrl(kind, v) {
+  if (kind === 'website') return v;
+  if (kind === 'substack' && v[0] !== '@') return 'https://' + v;
+  return LINK_KINDS[kind].base + encodeURI(v);
+}
+// <<< links
+// Brand marks: Simple Icons (CC0), simple-icons.org.
+const LINK_ICONS = {
+  website: '<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.4"/><path d="M2.6 12h18.8"/><path d="M12 2.6c2.6 2.6 3.9 5.8 3.9 9.4s-1.3 6.8-3.9 9.4c-2.6-2.6-3.9-5.8-3.9-9.4S9.4 5.2 12 2.6z"/></g>',
+  instagram: '<path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/>',
+  youtube: '<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>',
+  tiktok: '<path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>',
+  x: '<path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/>',
+  facebook: '<path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/>',
+  substack: '<path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/>',
+  telegram: '<path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>',
+};
+const linkMark = (k, s) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="currentColor" aria-hidden="true">${LINK_ICONS[k]}</svg>`;
 
 // ------------------------------------------------------------ state
 const S = {
@@ -2375,7 +2484,7 @@ function onEvent(m) {
       S.connected = true; S.retry = 0;
       setTimeout(() => { sendWs({ t: 'notify', level: notifyLevel() }); sendWs({ t: 'away', on: away() }); }, 0);
       S.me = m.me; S.people[m.me.uid] = m.me; mergePeople(m.people); setQuick();
-      S.messages = m.messages; S.pins = m.pins; S.supers = m.supers || []; S.superOn = !!m.superOn; S.online = m.online; S.signs = m.signs; if (Array.isArray(m.reactions) && m.reactions.length) DEFAULT_QUICK = m.reactions; setQuick();
+      S.messages = m.messages; S.pins = m.pins; S.supers = m.supers || []; S.superOn = !!m.superOn; S.online = m.online; S.signs = m.signs; S.symbols = m.symbols; if (Array.isArray(m.reactions) && m.reactions.length) DEFAULT_QUICK = m.reactions; setQuick();
       S.oldestDone = 'done' in m ? !!m.done : m.messages.length < 50;
       startAtPlace(m.lastRead);
       S.where = m.where || {}; setRoom(m.room || { key: '', title: 'Inner Circle Chat' }); S.loadingRoom = false;
@@ -2763,8 +2872,9 @@ function renderProfile() {
   const me = S.me || {};
   const d = S.draft || (S.draft = {
     name: me.name || '', avatar: me.avatar || '', bio: me.bio || '', sun: me.sun || '', moon: me.moon || '', rising: me.rising || '',
-    interests: (me.interests || []).slice(), favorites: (me.favorites || []).slice(),
+    interests: (me.interests || []).slice(), favorites: (me.favorites || []).slice(), links: Object.assign({}, me.links),
   });
+  const has = S.symbols || Object.keys(SYMS); // only the symbols this chat server takes
   const editing = !!me.profile_done;
   const signSel = (id, label, val) => `<label><span class="muted" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">${label}</span><select class="finput" id="${id}" style="height:46px;font-size:14px;padding:0 8px">
       <option value="">Not set</option>${S.signs.filter(Boolean).map(s => `<option value="${s}"${s === val ? ' selected' : ''}>${s}</option>`).join('')}</select></label>`;
@@ -2776,8 +2886,8 @@ function renderProfile() {
       <span id="pav">${avatarDraft(d.avatar, 76)}</span>
       <div><button class="btn2 sm" id="pphoto">${I.camera(16)}Add a photo</button><div class="muted" style="font-size:12.5px;margin-top:7px">Or pick a symbol below.</div></div>
     </div>
-    <div role="radiogroup" aria-label="Symbol avatar" style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap">
-      ${Object.keys(SYMS).map(k => `<button class="sym${d.avatar === 'sym:' + k ? ' on' : ''}" data-sym="${k}" role="radio" aria-checked="${d.avatar === 'sym:' + k}" aria-label="${k}" style="background:${SYM_COLORS[k]}">${P(SYMS[k], {s:22, w:1.9})}</button>`).join('')}
+    <div role="radiogroup" aria-label="Symbol avatar">
+      ${SYMBOL_SET.map(([g, set]) => { const ks = Object.keys(set).filter(k => has.includes(k)); return ks.length ? `<div class="symhead">${g}</div><div class="symgrid">${ks.map(k => `<button class="sym${d.avatar === 'sym:' + k ? ' on' : ''}" data-sym="${k}" role="radio" aria-checked="${d.avatar === 'sym:' + k}" aria-label="${esc(SYM_NAMES[k])}" title="${esc(SYM_NAMES[k])}" style="--c:${SYM_COLORS[k]}">${P(SYMS[k], {s:25, w:1.9})}</button>`).join('')}</div>` : ''; }).join('')}
     </div>
     <div style="margin-top:22px"><label class="flabel" for="pname">Display name</label><input id="pname" class="finput" maxlength="40" value="${esc(d.name)}" autocomplete="nickname"><div class="fhelp">Use your name or stay anonymous. Members see this. Change it any time.</div></div>
     <div style="margin-top:16px"><label class="flabel" for="pbio">A line about you <span class="muted" style="font-weight:500">(optional)</span></label><textarea id="pbio" class="ftext" maxlength="160" placeholder="Herbalist, Tarot reader, long-time listener">${esc(d.bio)}</textarea></div>
@@ -2785,6 +2895,7 @@ function renderProfile() {
     <div style="margin-top:16px"><label class="flabel" for="pint">What are you into? <span class="muted" style="font-weight:500">(up to 5, optional)</span></label>
       <div id="pints" style="display:flex;flex-wrap:wrap;gap:6px"></div>
       <select id="pint" class="finput" style="height:46px;font-size:14px;padding:0 10px;margin-top:8px"></select></div>
+    ${me.links ? `<div style="margin-top:18px"><div class="flabel">Your links <span class="muted" style="font-weight:500">(optional)</span></div><div id="plinks"></div><div class="lkadd" id="plinkadd"></div><div class="fhelp">Pick a place, then type your username or paste the link to your page. Shows on your profile.</div></div>` : ''}
     <div style="margin-top:18px"><label class="flabel" for="pfav">My favorite episodes <span class="muted" style="font-weight:500">(up to 3, optional)</span></label>
       <div id="pfavs"></div>
       <input id="pfav" class="finput" placeholder="Search episodes by title" autocomplete="off" style="height:46px;font-size:15px"><div id="psug"></div></div>
@@ -2823,6 +2934,26 @@ function renderProfile() {
   };
   drawInts();
   $('#pint').onchange = e => { const v = e.target.value; if (v && d.interests.length < 5 && !d.interests.includes(v)) d.interests.push(v); drawInts(); };
+  // d.links holds what is typed for each place; it is tidied when the field is left and again when saving
+  const linkProblem = k => k === 'website' ? 'That does not look like a web address.' : `That does not look like your ${LINK_KINDS[k].name} page. Type your username or paste its link.`;
+  const drawLinks = focus => {
+    if (!$('#plinks')) return;
+    const mine = Object.keys(LINK_KINDS).filter(k => d.links[k] !== undefined);
+    $('#plinks').innerHTML = mine.map(k => { const bad = d.links[k] && tidyLink(k, d.links[k]) === null; return `<div class="lkrow${bad ? ' err' : ''}">${linkMark(k, 20)}<div><input class="finput" data-link="${k}" value="${esc(d.links[k].replace(/^https:\/\//, ''))}" placeholder="${LINK_KINDS[k].hint || LINK_KINDS[k].name + ' username or link'}" aria-label="${LINK_KINDS[k].name}" autocapitalize="off" autocomplete="off" spellcheck="false" inputmode="url"><button class="ibtn" data-unlink="${k}" aria-label="Remove ${LINK_KINDS[k].name}">${I.close(16)}</button><div class="lkerr"${bad ? '' : ' hidden'}>${linkProblem(k)}</div></div></div>`; }).join('');
+    $('#plinkadd').innerHTML = Object.keys(LINK_KINDS).filter(k => !mine.includes(k)).map(k => `<button class="chip" data-addlink="${k}" aria-label="Add ${LINK_KINDS[k].name}">${linkMark(k, 15)}${LINK_KINDS[k].name}</button>`).join('');
+    $('#plinks').querySelectorAll('[data-link]').forEach(i => {
+      const k = i.dataset.link, row = i.closest('.lkrow');
+      const mark = bad => { row.classList.toggle('err', bad); row.querySelector('.lkerr').hidden = !bad; };
+      i.oninput = () => { d.links[k] = i.value; if (tidyLink(k, i.value) !== null) mark(false); };
+      // Only this row changes, and a complaint waits a moment, so the tap that ended the typing still lands
+      // on the button it was meant for instead of on whatever moved into its place.
+      i.onchange = () => { const v = tidyLink(k, i.value); if (v) { d.links[k] = v; i.value = v.replace(/^https:\/\//, ''); } else if (v === null) setTimeout(() => mark(tidyLink(k, i.value) === null), 250); };
+    });
+    $('#plinks').querySelectorAll('[data-unlink]').forEach(b => b.onclick = () => { delete d.links[b.dataset.unlink]; drawLinks(); });
+    $('#plinkadd').querySelectorAll('[data-addlink]').forEach(b => b.onclick = () => { d.links[b.dataset.addlink] = ''; drawLinks(b.dataset.addlink); });
+    if (focus) $(`[data-link="${focus}"]`).focus();
+  };
+  drawLinks();
   const drawFavs = () => loadIndexes().then(ix => {
     if (!$('#pfavs')) return; // the profile screen closed before the episode list loaded
     $('#pfavs').innerHTML = d.favorites.map(s => { const e = ix.free[s] || {}; return `<div class="favrow"><img src="${esc(e.thumb || '')}" alt=""><span style="flex:1">${esc(e.title || s)}</span><button class="ibtn" data-unfav="${esc(s)}" aria-label="Remove">${I.close(16)}</button></div>`; }).join('');
@@ -2842,7 +2973,13 @@ function renderProfile() {
   };
   $('#psave').onclick = () => {
     if (!d.name.trim()) { toast('Please choose a display name.'); $('#pname').focus(); return; }
-    sendWs({ t: 'profile', ...d });
+    const msg = { t: 'profile', ...d };
+    if (me.links) {
+      const wrong = Object.keys(d.links).find(k => tidyLink(k, d.links[k]) === null);
+      if (wrong) { drawLinks(wrong); toast(`Your ${LINK_KINDS[wrong].name} link needs a look.`); return; }
+      msg.links = {}; for (const k in d.links) { const v = tidyLink(k, d.links[k]); if (v) msg.links[k] = v; }
+    } else delete msg.links;
+    sendWs(msg);
     S.draft = null;
   };
   if ($('#pcancel')) $('#pcancel').onclick = () => { S.draft = null; S.editing = false; S.view = 'chat'; render(); };
@@ -4538,9 +4675,12 @@ function openProfile(uid) {
   const self = uid === me.uid;
   const signs = [['Sun', p.sun, '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>'], ['Moon', p.moon, SYMS.moon], ['Rising', p.rising, '<path d="M3 19h18"/><path d="M6 19a6 6 0 0 1 12 0"/><path d="M12 4v6M9.5 6.5 12 4l2.5 2.5"/>']].filter(s => s[1]);
   const joined = p.joined ? new Date(p.joined).toLocaleDateString([], { month: 'long', year: 'numeric' }) : '';
+  // checked again here, so an address can only be one of the known places or an https website
+  const links = Object.keys(LINK_KINDS).map(k => [k, p.links && tidyLink(k, p.links[k])]).filter(l => l[1]);
   const o = overlay(`<div style="padding:22px 22px 20px;display:flex;flex-direction:column;gap:18px">
     <div style="display:flex;gap:16px;align-items:center">${avatar(uid, 76, true)}<div style="flex:1;min-width:0"><h2 class="h1" style="font-size:28px;letter-spacing:-0.6px;overflow-wrap:anywhere">${esc(p.name)}</h2><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${badges(p, true)}</div>${joined ? `<div class="muted" style="font-size:13px;margin-top:7px">In the Circle since ${esc(joined)}</div>` : ''}</div><button class="ibtn" id="pclose" aria-label="Close" style="align-self:flex-start;color:var(--muted)">${I.close()}</button></div>
     ${p.bio ? `<p style="font-size:15px;line-height:1.6">${esc(p.bio)}</p>` : ''}
+    ${links.length ? `<div class="plinks">${links.map(([k, v]) => `<a href="${esc(linkUrl(k, v))}" target="_blank" rel="noopener noreferrer nofollow" title="${LINK_KINDS[k].name}" aria-label="${esc(p.name)} on ${LINK_KINDS[k].name}">${linkMark(k, 18)}</a>`).join('')}</div>` : ''}
     ${signs.length ? `<div style="border-top:1px solid var(--line);padding-top:16px"><div class="label" style="margin-bottom:10px">Sun, Moon &amp; Rising</div><div style="display:flex;flex-wrap:wrap;gap:6px">${signs.map(s => `<span class="chip" style="gap:6px;padding:0 10px;font-size:12.5px">${P(s[2], {s:15}).replace('currentColor', '#D8AA3C').replace('fill="currentColor"', 'fill="#D8AA3C"')}${s[0]} <span class="zg" style="color:var(--gold)">${ZODIAC[s[1]] ? ZODIAC[s[1]] + '\uFE0E' : ''}</span> ${esc(s[1])}</span>`).join('')}</div></div>` : ''}
     ${p.interests && p.interests.length ? (p.interests = p.interests.slice(0, 5), '') + `<div><div class="label" style="margin-bottom:10px">Into</div><div style="display:flex;flex-wrap:wrap;gap:6px">${p.interests.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></div>` : ''}
     ${p.favorites && p.favorites.length ? `<div><div class="label" style="margin-bottom:10px">My favorite episodes</div><div id="pfavlist"></div></div>` : ''}
