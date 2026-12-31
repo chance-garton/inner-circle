@@ -1059,7 +1059,7 @@ export class Room {
     return {
       uid: m.uid, name: m.name, avatar: m.avatar, bio: m.bio, sun: m.sun, moon: m.moon, rising: m.rising,
       interests: safeArr(m.interests), favorites: safeArr(m.favorites), joined: m.joined, role: m.role,
-      initiator: !!(m.joined && m.joined < INITIATOR_CUTOFF) && !m.no_init, titles: safeArr(m.titles), muted: m.muted_until > Date.now(), bolt: m.bolt || '', links: safeObj(m.links),
+      initiator: !!(m.joined && m.joined < INITIATOR_CUTOFF) && !m.no_init, titles: safeArr(m.titles), muted: m.muted_until > Date.now(), bolt: m.bolt || '', links: safeObj(m.links) || {},
     };
   }
 
@@ -1802,7 +1802,7 @@ export class Room {
     const interests = Array.isArray(msg.interests) ? msg.interests.map(x => clean(x, 40)).filter(Boolean).slice(0, 5) : [];
     const favorites = Array.isArray(msg.favorites) ? msg.favorites.map(x => clean(x, 120)).filter(s => /^[a-z0-9-]+$/.test(s)).slice(0, 3) : [];
     // A page from before links existed saves without them: what the member already has stays.
-    const l = msg.links === undefined ? { links: safeObj(me.links) } : cleanLinks(msg.links);
+    const l = msg.links === undefined ? { links: safeObj(me.links) || {} } : cleanLinks(msg.links);
     if (l.bad) return `Your ${l.bad} link does not look right.`;
     const joined = me.joined || now;
     this.sql.exec(`UPDATE members SET name = ?, avatar = ?, bio = ?, sun = ?, moon = ?, rising = ?, interests = ?, favorites = ?, links = ?, joined = ?, profile_done = 1 WHERE uid = ?`,
@@ -2074,5 +2074,4 @@ function mediaWords(m) {
   return '\u{1F4F7} ' + n + ' photos and videos';
 }
 const hasVideo = images => typeof images === 'string' && images.includes('"v":"circle/');
-function safeObj(s) { try { const o = JSON.parse(s || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
 function safeArr(s) { try { const a = JSON.parse(s || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
