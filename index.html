@@ -214,6 +214,7 @@ html.iv-plus-member #iv-nav.iv-nav-v2 .iv-nav-join { display: none !important; }
 .fhelp{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.45}
 .chip{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(233,238,246,0.2);font-size:13px;font-weight:700;white-space:nowrap}
 .chip.on{border-color:rgba(216,170,60,0.85);background:rgba(216,170,60,0.14)}
+.picks{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}.picks .btn2{padding:5px 11px;gap:6px;white-space:normal;text-align:left;line-height:1.25}.picks svg{flex:none}#psymopen svg{transition:transform .15s ease}#psymopen[aria-expanded=true] svg{transform:rotate(180deg)}
 .symhead{font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 4px}
 .symgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:0 -4px}
 .sym{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--c)}
@@ -2785,13 +2786,21 @@ function navHtml(member, inChat) {
     .map(([l, h, on, tuned]) => `<a href="${h}" class="iv-nav-link${on ? ' iv-nav-active' : ''}${tuned ? ' iv-nav-tuned' : ''}">${tuned ? NAV_BOLT : ''}${l}</a>`).join('');
   const face = member && S.me ? avatar(S.me.uid, 26) : NAV_PERSON;
   const acct = `<div class="iv-nav-account-wrap${member ? ' iv-nav-signed' : ''}"><button type="button" class="iv-nav-link iv-nav-login${member ? ' iv-nav-signedin' : ''}" aria-label="${member ? 'Open your account' : 'Log in'}"><span class="iv-nav-login-label">${member ? 'Account' : 'Log in'}</span><span class="iv-nav-face">${face}</span></button>`
-    + `<div class="iv-nav-account-menu"><a class="iv-nav-account-item" href="https://members.innerversepodcast.com/account">Settings</a><button type="button" class="iv-nav-account-item" data-act="logout">Logout</button></div></div>`;
+    + `<div class="iv-nav-account-menu"><a class="iv-nav-account-item" href="${ACCOUNT}/account">Settings</a><button type="button" class="iv-nav-account-item" data-act="logout">Logout</button></div></div>`;
   const join = `<a href="${SITE}/plus" class="iv-nav-join">Join Plus+</a>`;
   return `<div id="iv-nav" class="iv-nav-v2${inChat ? ' ivc-inchat' : ''}"><div class="iv-nav-inner">
     <a href="${SITE}/" class="iv-nav-brand" aria-label="InnerVerse Podcast home"><img class="iv-nav-logo" src="${member ? PLUS_LOGO : LOGO}" alt="${member ? 'InnerVerse Plus' : 'InnerVerse Podcast'}"><span class="iv-nav-word">InnerVerse</span></a>
     <nav class="iv-nav-side iv-nav-center" aria-label="Main">${links}</nav>
     <div class="iv-nav-actions"><a href="${SITE}/episodes" class="iv-nav-search" aria-label="Search episodes">${NAV_SEARCH}</a>${acct}${join}<button class="iv-nav-burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
   </div><div class="iv-nav-mobile-panel">${links}${acct}${join}</div></div>`;
+}
+// The members' account page is on its own address. The sign-in goes along after the # (never sent to a server; that
+// page takes it out of the address at once), so a member who is logged in here is not asked again. Patrons manage
+// their membership on Patreon, as on the website.
+const ACCOUNT = 'https://members.innerversepodcast.com';
+function openAccount() {
+  let src = ''; try { src = JSON.parse(atob(S.token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))).src; } catch (e) {}
+  location.href = src === 'patreon' ? 'https://www.patreon.com/settings/memberships' : ACCOUNT + '/account' + (S.token && !/^dev\./.test(S.token) ? '#iv_session=' + encodeURIComponent(S.token) : '');
 }
 function wireNav() {
   const nav = document.getElementById('iv-nav'); if (!nav) return;
@@ -2804,8 +2813,9 @@ function wireNav() {
     if (!btn.classList.contains('iv-nav-signedin')) { location.href = loginUrl(); return; }
     const wrap = btn.closest('.iv-nav-account-wrap'), inPanel = !!btn.closest('.iv-nav-mobile-panel');
     if (!inPanel && matchMedia('(hover: none)').matches && !wrap.classList.contains('iv-nav-account-open')) { wrap.classList.add('iv-nav-account-open'); e.preventDefault(); return; }
-    location.href = 'https://members.innerversepodcast.com/account';
+    openAccount();
   });
+  nav.querySelectorAll('.iv-nav-account-item[href]').forEach(a => a.onclick = e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openAccount(); });
   nav.querySelectorAll('[data-act="logout"]').forEach(b => b.onclick = e => { e.preventDefault(); logout(); });
   const onScroll = () => { const on = window.scrollY > 40; if (nav.classList.contains('iv-nav-scrolled') !== on) { nav.classList.toggle('iv-nav-scrolled', on); setTimeout(setH, 320); } };
   onScroll(); setH();
@@ -2882,11 +2892,11 @@ function renderProfile() {
     <div style="display:flex;align-items:center;justify-content:space-between">${editing ? `<button class="btn2 sm" id="pcancel">${I.back(16)}Back to chat</button>` : '<div class="steps" aria-label="Step 2 of 2"><span class="on"></span><span class="on"></span></div>'}<img src="${PLUS_LOGO}" alt="" style="width:34px;height:34px"></div>
     <div class="eyebrow" style="margin-top:22px">Your profile</div>
     <h1 class="h1" style="font-size:28px;margin-top:8px;letter-spacing:-0.6px">${editing ? 'Edit your profile' : 'How should the Circle know you?'}</h1>
-    <div style="display:flex;align-items:center;gap:16px;margin-top:18px">
-      <span id="pav">${avatarDraft(d.avatar, 76)}</span>
-      <div><button class="btn2 sm" id="pphoto">${I.camera(16)}Add a photo</button><div class="muted" style="font-size:12.5px;margin-top:7px">Or pick a symbol below.</div></div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:18px">
+      <span id="pav" style="flex:none">${avatarDraft(d.avatar, 76)}</span>
+      <div class="picks"><button class="btn2 sm" id="pphoto">${I.camera(16)}Add a photo</button><button class="btn2 sm" id="psymopen" aria-expanded="${!!S.symOpen}" aria-controls="psyms">Use a symbol as my profile image${I.down(16)}</button></div>
     </div>
-    <div role="radiogroup" aria-label="Symbol avatar">
+    <div role="radiogroup" aria-label="Symbols" id="psyms"${S.symOpen ? '' : ' hidden'}>
       ${SYMBOL_SET.map(([g, set]) => { const ks = Object.keys(set).filter(k => has.includes(k)); return ks.length ? `<div class="symhead">${g}</div><div class="symgrid">${ks.map(k => `<button class="sym${d.avatar === 'sym:' + k ? ' on' : ''}" data-sym="${k}" role="radio" aria-checked="${d.avatar === 'sym:' + k}" aria-label="${esc(SYM_NAMES[k])}" title="${esc(SYM_NAMES[k])}" style="--c:${SYM_COLORS[k]}">${P(SYMS[k], {s:25, w:1.9})}</button>`).join('')}</div>` : ''; }).join('')}
     </div>
     <div style="margin-top:22px"><label class="flabel" for="pname">Display name</label><input id="pname" class="finput" maxlength="40" value="${esc(d.name)}" autocomplete="nickname"><div class="fhelp">Use your name or stay anonymous. Members see this. Change it any time.</div></div>
@@ -2912,6 +2922,7 @@ function renderProfile() {
     app.querySelectorAll('[data-sym]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
     pav();
   });
+  $('#psymopen').onclick = () => { S.symOpen = !S.symOpen; $('#psyms').hidden = !S.symOpen; $('#psymopen').setAttribute('aria-expanded', S.symOpen); };
   $('#pphoto').onclick = () => pickImage(key => { d.avatar = 'img:' + key; app.querySelectorAll('[data-sym]').forEach(x => x.classList.remove('on')); pav(); });
   app.querySelectorAll('[data-bolt]').forEach(b => b.onclick = () => {
     if (!sendWs({ t: 'boltcolor', c: b.dataset.bolt })) return;
@@ -2994,7 +3005,9 @@ function avatarDraft(a, size) {
 function logout() {
   store('ivc_token', null); S.token = null; S.denied = null;
   try { S.ws && S.ws.close(); } catch (e) {}
-  location.href = SITE + '/';
+  // the account page keeps its own sign-in on this device: forget that one too, then leave
+  const f = document.createElement('iframe'), go = () => { location.href = SITE + '/'; };
+  f.hidden = true; f.title = 'Signing out'; f.onload = f.onerror = go; f.src = ACCOUNT + '/signout'; document.body.appendChild(f); setTimeout(go, 1500);
 }
 
 // the top and bottom bars float over the messages (Telegram style); the message list pads itself to their heights
@@ -3148,7 +3161,7 @@ function renderSide() {
   if ($('#seeReports')) $('#seeReports').onclick = () => sendWs({ t: 'reports' });
   $('#editMe').onclick = editProfile;
 }
-function editProfile() { S.editing = true; S.draft = null; S.view = 'profile'; render(); }
+function editProfile() { S.editing = true; S.draft = null; S.symOpen = false; S.view = 'profile'; render(); }
 
 
 // ---- Super Chat (2026-11-09): a paid message that stands out by amount. Since 2026-11-10 every one
