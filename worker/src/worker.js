@@ -44,7 +44,73 @@ const SUP_TIERS = [ // [from cents, spotlight minutes]
 const supMinutes = c => (SUP_TIERS.find(t => c >= t[0]) || [0, 0])[1];
 const money = c => '$' + (c % 100 ? (c / 100).toFixed(2) : String(c / 100));
 const SIGNS = ['', 'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
-const SYMBOLS = ['sun', 'moon', 'eye', 'star', 'triangle', 'leaf'];
+// The symbols a member can have as their picture. Kept in step with SYMBOL_SET in app.html (build-page.py checks)
+// and with the Plus+ account page (innerverse-members, src/symbols.js), which only offers what this list has.
+const SYMBOLS = [
+  'aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces',
+  'gold', 'silver', 'mercury', 'venus', 'mars', 'jupiter', 'saturn',
+  'triangle', 'water', 'air', 'earth', 'sulfur', 'salt', 'stone',
+  'sun', 'moon', 'eye', 'star', 'leaf', 'ouroboros', 'fork',
+];
+
+// >>> links: the same text stands in worker.js and app.html, and build-page.py checks that it does
+const LINK_KINDS = {
+  website: { name: 'Website', hint: 'yoursite.com' },
+  instagram: { name: 'Instagram', host: /(^|\.)(instagram\.com|instagr\.am)$/, ok: /^[A-Za-z0-9._]{1,30}$/, base: 'https://www.instagram.com/' },
+  youtube: { name: 'YouTube', host: /(^|\.)youtube\.com$/, ok: /^(@[\p{L}\p{N}._-]{2,60}|(channel|c|user)\/[\w-]{2,60})$/u, base: 'https://www.youtube.com/' },
+  tiktok: { name: 'TikTok', host: /(^|\.)tiktok\.com$/, ok: /^[\w.]{2,24}$/, base: 'https://www.tiktok.com/@' },
+  x: { name: 'X', host: /(^|\.)(x|twitter)\.com$/, ok: /^\w{1,15}$/, base: 'https://x.com/' },
+  facebook: { name: 'Facebook', host: /(^|\.)(facebook|fb)\.com$/, ok: /^([A-Za-z0-9.]{2,60}|share\/[\w-]{5,40})$/, base: 'https://www.facebook.com/' },
+  substack: { name: 'Substack', host: /(^|\.)substack\.com$/, ok: /^(@[\w-]{2,60}|[a-z0-9-]{2,60}\.substack\.com)$/, base: 'https://substack.com/' },
+  telegram: { name: 'Telegram', host: /(^|\.)(t|telegram)\.me$/, ok: /^\w{4,32}$/, base: 'https://t.me/' },
+};
+// Addresses of a post, a video or a group, not of a person.
+const NOT_A_PERSON = /^(p|reel|reels|stories|explore|watch|shorts|playlist|live|feed|results|embed|groups|events|photo|photos|video|videos|status|search|home|intent|hashtag|[a-z]+\.php)$/i;
+// '' when nothing is typed, null when it is not that kind of page, otherwise the part to keep.
+function tidyLink(kind, raw) {
+  const K = LINK_KINDS[kind]; let s = String(raw == null ? '' : raw).trim();
+  if (!K || s.length > 300 || /\s/.test(s)) return null;
+  if (!s) return '';
+  const whole = /^https?:\/\//i.test(s);
+  if (kind === 'website' || whole || K.host.test(s.split('/')[0].toLowerCase())) {
+    let u; try { u = new URL(whole ? s : 'https://' + s); } catch (e) { return null; }
+    if (u.username || u.password || u.port) return null;
+    if (kind === 'website') {
+      if (!/^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(u.hostname)) return null;
+      s = 'https://' + u.hostname + (u.pathname === '/' ? '' : u.pathname) + u.search;
+      return s.length <= 200 ? s : null;
+    }
+    if (!K.host.test(u.hostname)) return null;
+    const p = u.pathname.split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    if (kind === 'substack' && !/^(www\.)?substack\.com$/.test(u.hostname)) s = u.hostname;
+    else if (kind === 'facebook' && p[0] === 'profile.php') s = u.searchParams.get('id') || '';
+    else if (kind === 'facebook' && p[0] === 'people') s = p[2] || '';
+    else if ((kind === 'facebook' && p[0] === 'share') || (kind === 'youtube' && /^(channel|c|user)$/.test(p[0]))) s = p.slice(0, 2).join('/');
+    else s = NOT_A_PERSON.test(p[0] || '') ? '' : p[0] || '';
+    if (!s) return null;
+  }
+  if (kind === 'youtube') { if (!/^@|\//.test(s)) s = '@' + s; }
+  else if (kind === 'substack') { if (!/^@|\.substack\.com$/.test(s)) s = '@' + s; }
+  else s = s.replace(/^@/, '');
+  return K.ok.test(s) ? s : null;
+}
+function linkUrl(kind, v) {
+  if (kind === 'website') return v;
+  if (kind === 'substack' && v[0] !== '@') return 'https://' + v;
+  return LINK_KINDS[kind].base + encodeURI(v);
+}
+// <<< links
+// Links come from a member's own typing, so each one is checked here whatever the page already did.
+// Gives { links } to store, or { bad } with the name of the first place that does not look right.
+function cleanLinks(raw) {
+  const links = {};
+  for (const k of Object.keys(LINK_KINDS)) {
+    const v = raw && typeof raw === 'object' && typeof raw[k] === 'string' ? tidyLink(k, raw[k]) : '';
+    if (v === null) return { bad: LINK_KINDS[k].name };
+    if (v) links[k] = v;
+  }
+  return { links };
+}
 
 // ---------------------------------------------------------------- auth
 
@@ -493,6 +559,7 @@ export class Room {
     try { this.sql.exec('ALTER TABLE members ADD COLUMN join_alerts INTEGER DEFAULT 1'); } catch (e) { /* already there */ }
     try { this.sql.exec("ALTER TABLE members ADD COLUMN bolt TEXT DEFAULT ''"); } catch (e) { /* already there */ }
     try { this.sql.exec("ALTER TABLE messages ADD COLUMN room TEXT DEFAULT ''"); } catch (e) { /* already there */ }
+    try { this.sql.exec("ALTER TABLE members ADD COLUMN links TEXT DEFAULT '{}'"); } catch (e) { /* already there (2026-12-31, links on a profile) */ }
     // a saved or forwarded copy (2026-10-11): who first wrote it, where and when, kept as it was when saved
     try { this.sql.exec("ALTER TABLE messages ADD COLUMN fwd TEXT DEFAULT ''"); } catch (e) { /* already there */ }
     this.sql.exec('CREATE INDEX IF NOT EXISTS messages_room ON messages (room, id)');
@@ -897,7 +964,7 @@ export class Room {
       const { uid, body } = await req.json();
       const me = this.member(uid);
       // Only someone who has joined the chat (and not been removed) has a profile here.
-      if (!me || me.banned || !me.profile_done) return json({ joined: false, signs: SIGNS });
+      if (!me || me.banned || !me.profile_done) return json({ joined: false, signs: SIGNS, symbols: SYMBOLS });
       if (path === '/profile-set') {
         // Favorites are picked in the chat; the account page leaves them as they are unless it sends them.
         const msg = { ...body, favorites: Array.isArray(body && body.favorites) ? body.favorites : safeArr(me.favorites) };
@@ -907,7 +974,7 @@ export class Room {
         for (const ws of this.state.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.uid === uid) this.send(ws, { t: 'me', me: this.meFor(uid) }); }
       }
       const m = this.meFor(uid);
-      return json({ joined: true, signs: SIGNS, profile: { name: m.name, avatar: m.avatar, bio: m.bio, sun: m.sun, moon: m.moon, rising: m.rising, interests: m.interests, favorites: m.favorites } });
+      return json({ joined: true, signs: SIGNS, symbols: SYMBOLS, profile: { name: m.name, avatar: m.avatar, bio: m.bio, sun: m.sun, moon: m.moon, rising: m.rising, interests: m.interests, favorites: m.favorites, links: m.links, joined: m.joined, initiator: m.initiator } });
     }
     if (path === '/lib-get' || path === '/lib-set') {
       const { uid, body } = await req.json(); const now = Date.now();
@@ -992,7 +1059,7 @@ export class Room {
     return {
       uid: m.uid, name: m.name, avatar: m.avatar, bio: m.bio, sun: m.sun, moon: m.moon, rising: m.rising,
       interests: safeArr(m.interests), favorites: safeArr(m.favorites), joined: m.joined, role: m.role,
-      initiator: !!(m.joined && m.joined < INITIATOR_CUTOFF) && !m.no_init, titles: safeArr(m.titles), muted: m.muted_until > Date.now(), bolt: m.bolt || '',
+      initiator: !!(m.joined && m.joined < INITIATOR_CUTOFF) && !m.no_init, titles: safeArr(m.titles), muted: m.muted_until > Date.now(), bolt: m.bolt || '', links: safeObj(m.links),
     };
   }
 
@@ -1730,13 +1797,16 @@ export class Room {
   saveProfile(me, msg, now) {
     const name = clean(msg.name, 40);
     if (!name) return 'Please choose a display name.';
-    const avatar = typeof msg.avatar === 'string' && (/^sym:(sun|moon|eye|star|triangle|leaf)$/.test(msg.avatar) || /^img:circle\/[0-9a-f-]{36}\.(png|jpg|gif|webp)$/.test(msg.avatar)) ? msg.avatar : '';
+    const avatar = typeof msg.avatar === 'string' && ((msg.avatar.startsWith('sym:') && SYMBOLS.includes(msg.avatar.slice(4))) || /^img:circle\/[0-9a-f-]{36}\.(png|jpg|gif|webp)$/.test(msg.avatar)) ? msg.avatar : '';
     const sign = s => SIGNS.includes(s) ? s : '';
     const interests = Array.isArray(msg.interests) ? msg.interests.map(x => clean(x, 40)).filter(Boolean).slice(0, 5) : [];
     const favorites = Array.isArray(msg.favorites) ? msg.favorites.map(x => clean(x, 120)).filter(s => /^[a-z0-9-]+$/.test(s)).slice(0, 3) : [];
+    // A page from before links existed saves without them: what the member already has stays.
+    const l = msg.links === undefined ? { links: safeObj(me.links) } : cleanLinks(msg.links);
+    if (l.bad) return `Your ${l.bad} link does not look right.`;
     const joined = me.joined || now;
-    this.sql.exec(`UPDATE members SET name = ?, avatar = ?, bio = ?, sun = ?, moon = ?, rising = ?, interests = ?, favorites = ?, joined = ?, profile_done = 1 WHERE uid = ?`,
-      name, avatar, clean(msg.bio, 160), sign(msg.sun), sign(msg.moon), sign(msg.rising), JSON.stringify(interests), JSON.stringify(favorites), joined, me.uid);
+    this.sql.exec(`UPDATE members SET name = ?, avatar = ?, bio = ?, sun = ?, moon = ?, rising = ?, interests = ?, favorites = ?, links = ?, joined = ?, profile_done = 1 WHERE uid = ?`,
+      name, avatar, clean(msg.bio, 160), sign(msg.sun), sign(msg.moon), sign(msg.rising), JSON.stringify(interests), JSON.stringify(favorites), JSON.stringify(l.links), joined, me.uid);
     return null;
   }
 
@@ -2004,4 +2074,5 @@ function mediaWords(m) {
   return '\u{1F4F7} ' + n + ' photos and videos';
 }
 const hasVideo = images => typeof images === 'string' && images.includes('"v":"circle/');
+function safeObj(s) { try { const o = JSON.parse(s || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
 function safeArr(s) { try { const a = JSON.parse(s || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
