@@ -2676,7 +2676,7 @@ function navHtml(member, inChat) {
     .map(([l, h, on, tuned]) => `<a href="${h}" class="iv-nav-link${on ? ' iv-nav-active' : ''}${tuned ? ' iv-nav-tuned' : ''}">${tuned ? NAV_BOLT : ''}${l}</a>`).join('');
   const face = member && S.me ? avatar(S.me.uid, 26) : NAV_PERSON;
   const acct = `<div class="iv-nav-account-wrap${member ? ' iv-nav-signed' : ''}"><button type="button" class="iv-nav-link iv-nav-login${member ? ' iv-nav-signedin' : ''}" aria-label="${member ? 'Open your account' : 'Log in'}"><span class="iv-nav-login-label">${member ? 'Account' : 'Log in'}</span><span class="iv-nav-face">${face}</span></button>`
-    + `<div class="iv-nav-account-menu"><a class="iv-nav-account-item" href="https://innerverseplus.memberful.com/account">Settings</a><button type="button" class="iv-nav-account-item" data-act="logout">Logout</button></div></div>`;
+    + `<div class="iv-nav-account-menu"><a class="iv-nav-account-item" href="https://innerverse-members.chance-5da.workers.dev/account">Settings</a><button type="button" class="iv-nav-account-item" data-act="logout">Logout</button></div></div>`;
   const join = `<a href="${SITE}/plus" class="iv-nav-join">Join Plus+</a>`;
   return `<div id="iv-nav" class="iv-nav-v2${inChat ? ' ivc-inchat' : ''}"><div class="iv-nav-inner">
     <a href="${SITE}/" class="iv-nav-brand" aria-label="InnerVerse Podcast home"><img class="iv-nav-logo" src="${member ? PLUS_LOGO : LOGO}" alt="${member ? 'InnerVerse Plus' : 'InnerVerse Podcast'}"><span class="iv-nav-word">InnerVerse</span></a>
@@ -2695,7 +2695,7 @@ function wireNav() {
     if (!btn.classList.contains('iv-nav-signedin')) { location.href = loginUrl(); return; }
     const wrap = btn.closest('.iv-nav-account-wrap'), inPanel = !!btn.closest('.iv-nav-mobile-panel');
     if (!inPanel && matchMedia('(hover: none)').matches && !wrap.classList.contains('iv-nav-account-open')) { wrap.classList.add('iv-nav-account-open'); e.preventDefault(); return; }
-    location.href = 'https://innerverseplus.memberful.com/account';
+    location.href = 'https://innerverse-members.chance-5da.workers.dev/account';
   });
   nav.querySelectorAll('[data-act="logout"]').forEach(b => b.onclick = e => { e.preventDefault(); logout(); });
   const onScroll = () => { const on = window.scrollY > 40; if (nav.classList.contains('iv-nav-scrolled') !== on) { nav.classList.toggle('iv-nav-scrolled', on); setTimeout(setH, 320); } };
